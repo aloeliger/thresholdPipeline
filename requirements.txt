@@ -1,0 +1,9 @@
+pytest
+pytest-cov
+rich
+scikit-learn
+numpy
+dvc
+mlflow
+matplotlib
+pytest-mock
