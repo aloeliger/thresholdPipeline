@@ -139,3 +139,5 @@ thresholdLow: 0.0
 thresholdHigh: 256.0
 nThresholds: 1025
 testSize: 0.3
+kernelLengthScaleLow: 0.1
+kernelLengthScaleHigh: 10.0

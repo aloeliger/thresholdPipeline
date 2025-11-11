@@ -18,9 +18,9 @@ def loadTrainingData(rateTable):
 
     return thresholds, rates, uncertainties
 
-def trainModel(x, y, uncertainties):
+def trainModel(x, y, uncertainties, kernelLengthScaleLow=1e-1, kernelLengthScaleHigh=10.0):
     x = x.reshape((-1, 1))
-    gp_kernel = 1 * sklearn.gaussian_process.kernels.RBF(length_scale=1.0, length_scale_bounds=(1e-1, 1e1))
+    gp_kernel = 1 * sklearn.gaussian_process.kernels.RBF(length_scale=1.0, length_scale_bounds=(kernelLengthScaleLow, kernelLengthScaleHigh))
     gp_pipeline = sklearn.pipeline.Pipeline(
         [
             (
