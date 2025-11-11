@@ -27,7 +27,7 @@ stages:
       - data/pure_rate_model.joblib
 
   evaluate_model:
-    cms: python3 evaluateModels.py
+    cmd: python3 evaluateModels.py
     deps:
       - evaluateModels.py
     params:
