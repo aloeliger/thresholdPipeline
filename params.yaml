@@ -141,3 +141,4 @@ nThresholds: 1025
 testSize: 0.3
 kernelLengthScaleLow: 0.1
 kernelLengthScaleHigh: 10.0
+percentageErrorEpsilon: 0.001

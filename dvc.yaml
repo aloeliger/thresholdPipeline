@@ -17,6 +17,7 @@ stages:
   make_rate_model:
     cmd: python3 makeRateModel.py
     deps:
+      - makeRateModel.py
       - data/rateTable.json
       - src/modeling.py
     params:
@@ -24,3 +25,10 @@ stages:
     outs:
       - data/overall_rate_model.joblib
       - data/pure_rate_model.joblib
+
+  evaluate_model:
+    cms: python3 evaluateModels.py
+    deps:
+      - evaluateModels.py
+    params:
+      - percentageErrorEpsilon
