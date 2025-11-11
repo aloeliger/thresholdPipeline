@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+import sklearn
+import sklearn.gaussian_process
+import sklearn.gaussian_process.kernels
+import sklearn.pipeline
+import numpy as np
+
+def loadTrainingData(rateTable):
+    thresholds = None
+    rates = None
+    uncertainties = None
+
+    centralRates = rateTable['central_value']
+    
+    thresholds = np.array([float(x) for x in list(centralRates.keys())])
+    rates = np.array([float(x) for x in list(centralRates.values())])
+    uncertainties = np.array([float(x) for x in list(rateTable['uncertainties'].values())])
+
+    return thresholds, rates, uncertainties
+
+def trainModel(x, y, uncertainties):
+    x = x.reshape((-1, 1))
+    gp_kernel = 1 * sklearn.gaussian_process.kernels.RBF(length_scale=1.0, length_scale_bounds=(1e-1, 1e1))
+    gp_pipeline = sklearn.pipeline.Pipeline(
+        [
+            (
+                'standard_scaling',
+                sklearn.preprocessing.StandardScaler()
+            ),
+            (
+                'gaussian_process',
+                sklearn.gaussian_process.GaussianProcessRegressor(
+                    kernel=gp_kernel,
+                    alpha = uncertainties**2,
+                    n_restarts_optimizer=3,
+                    normalize_y=True,
+                    random_state=123,
+                )
+            )
+        ]
+    )
+
+    gp_pipeline.fit(x, y)
+    return gp_pipeline

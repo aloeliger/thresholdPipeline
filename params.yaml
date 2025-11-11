@@ -138,4 +138,4 @@ unprescaled_triggers:
 thresholdLow: 0.0
 thresholdHigh: 256.0
 nThresholds: 1025
-rateTableOutput: "data/rateTable.json"
+testSize: 0.3

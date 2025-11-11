@@ -1,0 +1,26 @@
+stages:
+  make_rate_table:
+    cmd: python3 buildRateTable.py
+    deps:
+      - buildRateTable.py
+      - src/utils.py
+      - src/rate_table.py
+    params:
+      - files_path
+      - unprescaled_triggers
+      - thresholdLow
+      - thresholdHigh
+      - nThresholds
+    outs:
+      - data/rateTable.json
+
+  make_rate_model:
+    cmd: python3 makeRateModel.py
+    deps:
+      - data/rateTable.json
+      - src/modeling.py
+    params:
+      - testSize
+    outs:
+      - data/overall_rate_model.joblib
+      - data/pure_rate_model.joblib
