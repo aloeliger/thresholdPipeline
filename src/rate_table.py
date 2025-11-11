@@ -3,7 +3,8 @@ import uproot
 from rich.console import Console
 from rich.progress import track
 import numpy as np
-import thresholdPipeline.src.utils as utils
+#import utils as utils
+from . import utils
 import json
 
 console = Console()

@@ -6,8 +6,8 @@ from rich.console import Console
 import numpy as np
 import yaml
 import json
-import thresholdPipeline.src.utils as utils
-import thresholdPipeline.src.rate_table as rateTableUtils
+import src.utils as utils
+import src.rate_table as rateTableUtils
 
 console = Console()
 
