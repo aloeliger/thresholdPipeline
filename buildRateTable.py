@@ -41,7 +41,7 @@ def main(params):
     rateTableUtils.writeRateTables(
         rateTable,
         pureRateTable,
-        params['rateTableOutput'],
+        "data/rateTable.json",
     )
 
 if __name__ == '__main__':
