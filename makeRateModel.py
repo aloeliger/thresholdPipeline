@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 import numpy as np
 import json
-import thresholdPipeline.src.modeling as modeling
+import src.modeling as modeling
 import joblib
 
 def main(params):
