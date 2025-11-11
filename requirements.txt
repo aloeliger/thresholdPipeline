@@ -3,7 +3,7 @@ pytest-cov
 rich
 scikit-learn
 numpy
-dvc
+dvc[all]
 mlflow
 matplotlib
 pytest-mock
