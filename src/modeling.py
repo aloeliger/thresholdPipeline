@@ -31,7 +31,7 @@ def trainModel(x, y, uncertainties, kernelLengthScaleLow=1e-1, kernelLengthScale
                 'gaussian_process',
                 sklearn.gaussian_process.GaussianProcessRegressor(
                     kernel=gp_kernel,
-                    alpha = uncertainties**2,
+                    alpha = (uncertainties**2)+1e-6,
                     n_restarts_optimizer=3,
                     normalize_y=True,
                     random_state=123,
