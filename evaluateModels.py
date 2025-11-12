@@ -4,6 +4,7 @@ import subprocess
 import mlflow
 import json
 import yaml
+import src.modeling as modeling
 
 def evaluateModel(x, y, model, epsilon=0.001):
     modelPredictions = model.predict(x)
