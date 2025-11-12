@@ -1,0 +1,204 @@
+schema: '2.0'
+stages:
+  make_rate_table:
+    cmd: python3 buildRateTable.py
+    deps:
+    - path: buildRateTable.py
+      hash: md5
+      md5: f2c8ede92df9582cafb7fc06079f9697
+      size: 1768
+    - path: src/rate_table.py
+      hash: md5
+      md5: d0ebc557054639badae3c6daf82d96de
+      size: 4040
+    - path: src/utils.py
+      hash: md5
+      md5: 8aab1898c7e89d35c9258d8fd8e405f3
+      size: 474
+    params:
+      params.yaml:
+        bootstrapTrials: 1000
+        files_path: 
+          /hdfs/store/user/aloelige/ZeroBias/Operations_ZeroBias_Run2025C_Run392991_05Jun2025
+        limitInputs: 100000
+        nThresholds: 100
+        thresholdHigh: 256.0
+        thresholdLow: 0.0
+        unprescaled_triggers:
+        - L1_DoubleEG8er2p5_HTT300er
+        - L1_DoubleEG8er2p5_HTT320er
+        - L1_DoubleEG_25_12_er2p5
+        - L1_DoubleEG_25_14_er2p5
+        - L1_DoubleEG_27_14_er2p5
+        - L1_DoubleEG_LooseIso20_LooseIso12_er1p5
+        - L1_DoubleEG_LooseIso22_12_er2p5
+        - L1_DoubleEG_LooseIso22_LooseIso12_er1p5
+        - L1_DoubleEG_LooseIso25_12_er2p5
+        - L1_DoubleEG_LooseIso25_LooseIso12_er1p5
+        - L1_DoubleIsoTau34er2p1
+        - L1_DoubleIsoTau35er2p1
+        - L1_DoubleIsoTau36er2p1
+        - L1_DoubleJet112er2p3_dEta_Max1p6
+        - L1_DoubleJet150er2p5
+        - L1_DoubleJet30er2p5_Mass_Min250_dEta_Max1p5
+        - L1_DoubleJet30er2p5_Mass_Min300_dEta_Max1p5
+        - L1_DoubleJet30er2p5_Mass_Min330_dEta_Max1p5
+        - L1_DoubleJet_110_35_DoubleJet35_Mass_Min800
+        - L1_DoubleLLPJet40
+        - L1_DoubleLooseIsoEG22er2p1
+        - L1_DoubleLooseIsoEG24er2p1
+        - L1_DoubleMu0_Upt15_Upt7
+        - L1_DoubleMu0_Upt6_IP_Min1_Upt4
+        - L1_DoubleMu0_dR_Max1p6_Jet90er2p5_dR_Max0p8
+        - L1_DoubleMu0er1p4_SQ_OS_dR_Max1p4
+        - L1_DoubleMu18er2p1_SQ
+        - L1_DoubleMu3_OS_er2p3_Mass_Max14_DoubleEG7p5_er2p1_Mass_Max20
+        - L1_DoubleMu3_SQ_ETMHF40_HTT60er
+        - L1_DoubleMu3_SQ_ETMHF40_Jet60er2p5_OR_DoubleJet40er2p5
+        - L1_DoubleMu3_SQ_ETMHF50_HTT60er
+        - L1_DoubleMu3_SQ_ETMHF50_Jet60er2p5
+        - L1_DoubleMu3_SQ_ETMHF50_Jet60er2p5_OR_DoubleJet40er2p5
+        - L1_DoubleMu3_SQ_ETMHF60_Jet60er2p5
+        - L1_DoubleMu3_SQ_HTT220er
+        - L1_DoubleMu4er2p0_SQ_OS_dR_Max1p6
+        - L1_DoubleMu4p5_SQ_OS_dR_Max1p2
+        - L1_DoubleMu4p5er2p0_SQ_OS_Mass_7to18
+        - L1_DoubleMu4p5er2p0_SQ_OS_Mass_Min7
+        - L1_DoubleMu5_OS_er2p3_Mass_8to14_DoubleEG3er2p1_Mass_Max20
+        - L1_DoubleMu5_SQ_EG9er2p5
+        - L1_DoubleMu8_SQ
+        - L1_DoubleMu9_SQ
+        - L1_DoubleMu_15_5_SQ
+        - L1_DoubleMu_15_7
+        - L1_DoubleMu_15_7_SQ
+        - L1_DoubleTau70er2p1
+        - L1_ETM150
+        - L1_ETMHF100
+        - L1_ETMHF100_HTT60er
+        - L1_ETMHF110
+        - L1_ETMHF110_HTT60er
+        - L1_ETMHF120
+        - L1_ETMHF120_HTT60er
+        - L1_ETMHF130
+        - L1_ETMHF130_HTT60er
+        - L1_ETMHF140
+        - L1_ETMHF150
+        - L1_ETMHF90
+        - L1_ETMHF90_HTT60er
+        - L1_ETMHF90_SingleJet60er2p5_dPhi_Min2p1
+        - L1_ETMHF90_SingleJet60er2p5_dPhi_Min2p6
+        - L1_ETT2000
+        - L1_HTT200_SingleLLPJet60
+        - L1_HTT240_SingleLLPJet70
+        - L1_HTT280er
+        - L1_HTT280er_QuadJet_70_55_40_35_er2p5
+        - L1_HTT320er
+        - L1_HTT320er_QuadJet_70_55_40_40_er2p5
+        - L1_HTT320er_QuadJet_80_60_er2p1_45_40_er2p3
+        - L1_HTT320er_QuadJet_80_60_er2p1_50_45_er2p3
+        - L1_HTT360er
+        - L1_HTT400er
+        - L1_HTT450er
+        - L1_LooseIsoEG22er2p1_IsoTau26er2p1_dR_Min0p3
+        - L1_LooseIsoEG22er2p1_Tau70er2p1_dR_Min0p3
+        - L1_LooseIsoEG24er2p1_IsoTau27er2p1_dR_Min0p3
+        - L1_Mu12er2p3_Jet40er2p3_dR_Max0p4_DoubleJet40er2p3_dEta_Max1p6
+        - L1_Mu18er2p1_Tau24er2p1
+        - L1_Mu18er2p1_Tau26er2p1
+        - L1_Mu18er2p1_Tau26er2p1_Jet55
+        - L1_Mu18er2p1_Tau26er2p1_Jet70
+        - L1_Mu20_EG10er2p5
+        - L1_Mu22er2p1_IsoTau32er2p1
+        - L1_Mu22er2p1_IsoTau34er2p1
+        - L1_Mu22er2p1_IsoTau40er2p1
+        - L1_Mu22er2p1_Tau70er2p1
+        - L1_Mu3er1p5_Jet100er2p5_ETMHF40
+        - L1_Mu3er1p5_Jet100er2p5_ETMHF50
+        - L1_Mu6_DoubleEG12er2p5
+        - L1_Mu6_DoubleEG15er2p5
+        - L1_Mu6_DoubleEG17er2p5
+        - L1_Mu6_HTT240er
+        - L1_Mu6_HTT250er
+        - L1_Mu7_EG20er2p5
+        - L1_Mu7_EG23er2p5
+        - L1_Mu7_LooseIsoEG20er2p5
+        - L1_Mu7_LooseIsoEG23er2p5
+        - L1_QuadJet_95_75_65_20_DoubleJet_75_65_er2p5_Jet20_FWD3p0
+        - L1_SingleEG36er2p5
+        - L1_SingleEG38er2p5
+        - L1_SingleEG40er2p5
+        - L1_SingleEG42er2p5
+        - L1_SingleEG45er2p5
+        - L1_SingleEG60
+        - L1_SingleIsoEG30er2p1
+        - L1_SingleIsoEG30er2p5
+        - L1_SingleIsoEG32er2p1
+        - L1_SingleIsoEG32er2p5
+        - L1_SingleIsoEG34er2p5
+        - L1_SingleJet180
+        - L1_SingleJet180er2p5
+        - L1_SingleJet200
+        - L1_SingleJet43er2p5_NotBptxOR_3BX
+        - L1_SingleJet46er2p5_NotBptxOR_3BX
+        - L1_SingleMu22
+        - L1_SingleMu25
+        - L1_SingleMuOpen_er1p1_NotBptxOR_3BX
+        - L1_SingleMuOpen_er1p4_NotBptxOR_3BX
+        - L1_SingleMuShower_Nominal
+        - L1_SingleMuShower_Tight
+        - L1_SingleTau120er2p1
+        - L1_SingleTau130er2p1
+        - L1_TripleJet_100_80_70_DoubleJet_80_70_er2p5
+        - L1_TripleJet_105_85_75_DoubleJet_85_75_er2p5
+        - L1_TripleJet_95_75_65_DoubleJet_75_65_er2p5
+        - L1_TripleMu3_SQ
+        - L1_TripleMu_4SQ_2p5SQ_0_OS_Mass_Max12
+        - L1_TripleMu_5SQ_3SQ_0_DoubleMu_5_3_SQ_OS_Mass_Max9
+        - L1_TripleMu_5_3_3
+        - L1_TripleMu_5_3_3_SQ
+        - L1_TripleMu_5_3p5_2p5_DoubleMu_5_2p5_OS_Mass_5to17
+        - L1_TripleMu_5_4_2p5_DoubleMu_5_2p5_OS_Mass_5to17
+        - L1_TripleMu_5_5_3
+        - L1_TwoMuShower_Loose
+    outs:
+    - path: data/rateTable.json
+      hash: md5
+      md5: d25d06a64c2c9f00b1b09281c083fdcb
+      size: 16577
+  make_rate_model:
+    cmd: python3 makeRateModel.py
+    deps:
+    - path: data/rateTable.json
+      hash: md5
+      md5: d25d06a64c2c9f00b1b09281c083fdcb
+      size: 16577
+    - path: makeRateModel.py
+      hash: md5
+      md5: 69b12106def00fe32c763a1432b9e9b9
+      size: 1795
+    - path: src/modeling.py
+      hash: md5
+      md5: 81eb8877fb0d5ca270944eee81054377
+      size: 1444
+    params:
+      params.yaml:
+        testSize: 0.3
+    outs:
+    - path: data/overall_rate_model.joblib
+      hash: md5
+      md5: a521effd2a774b825fea39c71021788e
+      size: 51894
+    - path: data/pure_rate_model.joblib
+      hash: md5
+      md5: a521effd2a774b825fea39c71021788e
+      size: 51894
+  evaluate_model:
+    cmd: python3 evaluateModels.py
+    deps:
+    - path: evaluateModels.py
+      hash: md5
+      md5: 12cb34ffa2a37f2ae0559778dc4d9eb2
+      size: 3045
+    params:
+      params.yaml:
+        percentageErrorEpsilon: 0.001
