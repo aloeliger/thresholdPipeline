@@ -6,6 +6,7 @@ import json
 import yaml
 import src.modeling as modeling
 from sklearn.model_selection import train_test_split
+from sklearn.metrics import r2_score
 import numpy as np
 from rich.console import Console
 
@@ -18,7 +19,10 @@ def evaluateModel(x, y, model, epsilon=0.001):
     fracs = diffs/np.maximum(y, 0.001)
     mean_fracs = np.mean(fracs)
     percentage_error = mean_fracs*100.0
-    return percentage_error
+
+    reg_score = r2_score(y, modelPredictions)
+    
+    return percentage_error, reg_score
 
 def main(params):
     exp_name = os.getenv("DVC_EXP_NAME", "manual_run")
@@ -61,7 +65,7 @@ def main(params):
             random_state=42
         )
         
-        overall_percentage_accuracy = evaluateModel(
+        overall_percentage_accuracy, overall_r2 = evaluateModel(
             test_overall_x,
             test_overall_y,
             overall_model,
@@ -69,8 +73,9 @@ def main(params):
         )
         
         console.log(f'Overall percentage error: {overall_percentage_accuracy}')
+        console.log(f'Overall r2: {overall_r2}')
         
-        pure_percentage_accuracy = evaluateModel(
+        pure_percentage_accuracy, pure_r2 = evaluateModel(
             test_pure_x,
             test_pure_y,
             pure_model,
@@ -78,9 +83,12 @@ def main(params):
         )
         
         console.log(f'Pure percentage error: {pure_percentage_accuracy}')
+        console.log(f'Pure r2: {pure_r2}')
         
         mlflow.log_metric("approx_overall_percent_error", overall_percentage_accuracy)
+        mlflow.log_metric("overall_r2", overall_r2)
         mlflow.log_metric("approx_pure_percent_error", pure_percentage_accuracy)
+        mlflow.log_metric("pure_r2", pure_r2)
 
 if __name__ == '__main__':
     with open('params.yaml', 'r') as the_file:
