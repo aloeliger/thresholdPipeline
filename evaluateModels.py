@@ -7,6 +7,9 @@ import yaml
 import src.modeling as modeling
 from sklearn.model_selection import train_test_split
 import numpy as np
+from rich.console import Console
+
+console = Console()
 
 def evaluateModel(x, y, model, epsilon=0.001):
     modelPredictions = model.predict(x.reshape((-1, 1)))
@@ -18,60 +21,66 @@ def evaluateModel(x, y, model, epsilon=0.001):
     return percentage_error
 
 def main(params):
-    overall_model = joblib.load('data/overall_rate_model.joblib')
-    pure_model = joblib.load('data/pure_rate_model.joblib')
-    
-    #log these models
-    commit_hash = subprocess.getoutput('git rev-parse HEAD')
-    mlflow.set_tag("git_commit", commit_hash)
-
     exp_name = os.getenv("DVC_EXP_NAME", "manual_run")
-    mlflow.set_tag("dvc_experiment", exp_name)
+    with mlflow.start_run(run_name=exp_name) as run:
+        overall_model = joblib.load('data/overall_rate_model.joblib')
+        pure_model = joblib.load('data/pure_rate_model.joblib')
+        
+        #log these models
+        commit_hash = subprocess.getoutput('git rev-parse HEAD')
+        mlflow.set_tag("git_commit", commit_hash)
 
-    mlflow.log_artifact('data/overall_rate_model.joblib')
-    mlflow.log_artifact('data/pure_rate_model.joblib')
-    mlflow.log_params(params)
+    
+        mlflow.set_tag("dvc_experiment", exp_name)
 
-    #get data, and evaluate the models
-    with open('data/rateTable.json') as theFile:
-        rateTables = json.load(theFile)
+        mlflow.log_artifact('data/overall_rate_model.joblib')
+        mlflow.log_artifact('data/pure_rate_model.joblib')
+        mlflow.log_params(params)
 
-    rateTable = rateTables['overall']
-    pureRateTable = rateTables['pure']
+        #get data, and evaluate the models
+        with open('data/rateTable.json') as theFile:
+            rateTables = json.load(theFile)
 
-    overallThresholds, overallRates, overallUncertainties = modeling.loadTrainingData(rateTable)
-    pureThresholds, pureRates, pureUncertainties = modeling.loadTrainingData(rateTable)
+        rateTable = rateTables['overall']
+        pureRateTable = rateTables['pure']
 
-    train_overall_x, test_overall_x, train_overall_y, test_overall_y, train_overall_uncertainties, test_overall_uncertainties = train_test_split(
-        overallThresholds,
-        overallRates,
-        overallUncertainties,
-        random_state=42
-    )
+        overallThresholds, overallRates, overallUncertainties = modeling.loadTrainingData(rateTable)
+        pureThresholds, pureRates, pureUncertainties = modeling.loadTrainingData(rateTable)
 
-    train_pure_x, test_pure_x, train_pure_y, test_pure_y, train_pure_uncertainties, test_pure_uncertainties = train_test_split(
-        pureThresholds,
-        pureRates,
-        pureUncertainties,
-        random_state=42
-    )
+        train_overall_x, test_overall_x, train_overall_y, test_overall_y, train_overall_uncertainties, test_overall_uncertainties = train_test_split(
+            overallThresholds,
+            overallRates,
+            overallUncertainties,
+            random_state=42
+        )
 
-    overall_percentage_accuracy = evaluateModel(
-        test_overall_x,
-        test_overall_y,
-        overall_model,
-        epsilon=params["percentageErrorEpsilon"]
-    )
-
-    pure_percentage_accuracy = evaluateModel(
-        test_pure_x,
-        test_pure_y,
-        pure_model,
-        epsilon = params["percentageErrorEpsilon"]
-    )
-
-    mlflow.log_metric("approx_overall_percent_error", overall_percentage_accuracy)
-    mlflow.log_metric("approx_pure_percent_error", pure_percentage_accuracy)
+        train_pure_x, test_pure_x, train_pure_y, test_pure_y, train_pure_uncertainties, test_pure_uncertainties = train_test_split(
+            pureThresholds,
+            pureRates,
+            pureUncertainties,
+            random_state=42
+        )
+        
+        overall_percentage_accuracy = evaluateModel(
+            test_overall_x,
+            test_overall_y,
+            overall_model,
+            epsilon=params["percentageErrorEpsilon"]
+        )
+        
+        console.log(f'Overall percentage error: {overall_percentage_accuracy}')
+        
+        pure_percentage_accuracy = evaluateModel(
+            test_pure_x,
+            test_pure_y,
+            pure_model,
+            epsilon = params["percentageErrorEpsilon"]
+        )
+        
+        console.log(f'Pure percentage error: {pure_percentage_accuracy}')
+        
+        mlflow.log_metric("approx_overall_percent_error", overall_percentage_accuracy)
+        mlflow.log_metric("approx_pure_percent_error", pure_percentage_accuracy)
 
 if __name__ == '__main__':
     with open('params.yaml', 'r') as the_file:
