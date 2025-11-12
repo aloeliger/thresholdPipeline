@@ -4,6 +4,7 @@ import json
 import src.modeling as modeling
 import joblib
 import yaml
+import sklearn
 
 def main(params):
     with open('data/rateTable.json') as theFile:
