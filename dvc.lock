@@ -20,7 +20,7 @@ stages:
         bootstrapTrials: 1000
         files_path: 
           /hdfs/store/user/aloelige/ZeroBias/Operations_ZeroBias_Run2025C_Run392991_05Jun2025
-        limitInputs: 100000
+        limitInputs: 500000
         nThresholds: 100
         thresholdHigh: 256.0
         thresholdLow: 0.0
@@ -163,15 +163,15 @@ stages:
     outs:
     - path: data/rateTable.json
       hash: md5
-      md5: d25d06a64c2c9f00b1b09281c083fdcb
-      size: 16577
+      md5: 077f7843c16ae74a5764a7cf544b3365
+      size: 16613
   make_rate_model:
     cmd: python3 makeRateModel.py
     deps:
     - path: data/rateTable.json
       hash: md5
-      md5: d25d06a64c2c9f00b1b09281c083fdcb
-      size: 16577
+      md5: 077f7843c16ae74a5764a7cf544b3365
+      size: 16613
     - path: makeRateModel.py
       hash: md5
       md5: 69b12106def00fe32c763a1432b9e9b9
@@ -186,15 +186,27 @@ stages:
     outs:
     - path: data/overall_rate_model.joblib
       hash: md5
-      md5: a521effd2a774b825fea39c71021788e
+      md5: 29d9a3a6eeb54b1ba5ff4e8b9eaca5dd
       size: 51894
     - path: data/pure_rate_model.joblib
       hash: md5
-      md5: a521effd2a774b825fea39c71021788e
+      md5: 29d9a3a6eeb54b1ba5ff4e8b9eaca5dd
       size: 51894
   evaluate_model:
     cmd: python3 evaluateModels.py
     deps:
+    - path: data/overall_rate_model.joblib
+      hash: md5
+      md5: 29d9a3a6eeb54b1ba5ff4e8b9eaca5dd
+      size: 51894
+    - path: data/pure_rate_model.joblib
+      hash: md5
+      md5: 29d9a3a6eeb54b1ba5ff4e8b9eaca5dd
+      size: 51894
+    - path: data/rateTable.json
+      hash: md5
+      md5: 077f7843c16ae74a5764a7cf544b3365
+      size: 16613
     - path: evaluateModels.py
       hash: md5
       md5: 12cb34ffa2a37f2ae0559778dc4d9eb2
