@@ -18,31 +18,44 @@ def main(params):
 
     allFiles = utils.buildFileList(filesPath)
 
-    
-    scores, pureScores = rateTableUtils.getInputs(allFiles, params['unprescaled_triggers'])
+    scores, pureScores = rateTableUtils.getInputs(
+        allFiles,
+        params['unprescaled_triggers'],
+        limitInputs=params['limitInputs'],
+    )
     nEvents = len(scores)
 
+    console.log('Bootstrapping and making rates for overall rates')
     rateTable = rateTableUtils.makeRateTable(
-        rateTableUtils.bootstrapScores(scores),
+        rateTableUtils.bootstrapScores(
+            scores,
+            nTrials=params['bootstrapTrials'],
+        ),
         denom = nEvents,
         thresholdLow = params['thresholdLow'],
         thresholdHigh = params['thresholdHigh'],
         numThresholds = params['nThresholds'],
     )
 
+    console.log('Bootstrapping and making rates for pure rates')
     pureRateTable = rateTableUtils.makeRateTable(
-        rateTableutils.bootstrapScores(pureScores),
+        rateTableutils.bootstrapScores(
+            pureScores,
+            nTrials=params['bootstrapTrials'],
+        ),
         denom = nEvents,
         thresholdLow = params['thresholdLow'],
         thresholdHigh = params['thresholdHigh'],
         numThresholds = params['nThresholds'],
     )
 
+    console.log('Writing rate tables')
     rateTableUtils.writeRateTables(
         rateTable,
         pureRateTable,
         "data/rateTable.json",
     )
+    console.log('Done with rate tables')
 
 if __name__ == '__main__':
     with open('params.yaml', 'r') as the_file:

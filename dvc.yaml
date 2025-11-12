@@ -8,6 +8,8 @@ stages:
     params:
       - files_path
       - unprescaled_triggers
+      - limitInputs
+      - bootstrapTrials
       - thresholdLow
       - thresholdHigh
       - nThresholds
