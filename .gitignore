@@ -3,3 +3,6 @@
 mlenv/
 .coverage
 *#*
+*.joblib
+*.json
+mlruns/
