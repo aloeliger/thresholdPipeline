@@ -6,6 +6,7 @@ import json
 import yaml
 import src.modeling as modeling
 from sklearn.model_selection import train_test_split
+import numpy as np
 
 def evaluateModel(x, y, model, epsilon=0.001):
     modelPredictions = model.predict(x.reshape((-1, 1)))
