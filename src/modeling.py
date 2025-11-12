@@ -14,7 +14,7 @@ def loadTrainingData(rateTable):
     
     thresholds = np.array([float(x) for x in list(centralRates.keys())])
     rates = np.array([float(x) for x in list(centralRates.values())])
-    uncertainties = np.array([float(x) for x in list(rateTable['uncertainties'].values())])
+    uncertainties = np.array([float(x) for x in list(rateTable['uncertainty'].values())])
 
     return thresholds, rates, uncertainties
 
