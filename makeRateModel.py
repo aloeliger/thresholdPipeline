@@ -3,6 +3,7 @@ import numpy as np
 import json
 import src.modeling as modeling
 import joblib
+import yaml
 
 def main(params):
     with open('data/rateTable.json') as theFile:
