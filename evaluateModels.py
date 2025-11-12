@@ -8,7 +8,7 @@ import src.modeling as modeling
 from sklearn.model_selection import train_test_split
 
 def evaluateModel(x, y, model, epsilon=0.001):
-    modelPredictions = model.predict(x)
+    modelPredictions = model.predict(x.reshape((-1, 1)))
     #Do an approximate mean absolute percentage error
     diffs = np.abs(modelPredictions - y)
     fracs = diffs/np.maximum(y, 0.001)
