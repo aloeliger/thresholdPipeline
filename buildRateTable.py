@@ -39,7 +39,7 @@ def main(params):
 
     console.log('Bootstrapping and making rates for pure rates')
     pureRateTable = rateTableUtils.makeRateTable(
-        rateTableutils.bootstrapScores(
+        rateTableUtils.bootstrapScores(
             pureScores,
             nTrials=params['bootstrapTrials'],
         ),
