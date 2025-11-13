@@ -15,6 +15,7 @@ stages:
       - nThresholds
     outs:
       - data/rateTable.json
+      - data/pure_fraction_model.joblib
 
   make_rate_model:
     cmd: python3 makeRateModel.py
