@@ -26,8 +26,7 @@ def testGetInputs(fileList, unprescaledTriggers):
 def testGetInputSketch(fileList, unprescaledTriggers):
     overall_sketchEnsemble, pureFractions, pureFractionThresholds = rate_table.getInputSketch(fileList, unprescaledTriggers)
     assert len(overall_sketchEnsemble) == 20
-    assert len(pureFractions) == 256
-    assert len(pureFractionThresholds)==256
+    assert(len(pureFractions) == len(pureFractionThresholds))
 
 @pytest.fixture
 def scores():

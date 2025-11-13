@@ -53,8 +53,6 @@ def getInputSketch(fileList, unprescaledTriggers, limitInputs=None, ntdigest=20)
         processedBatches=0
         startTime = time.perf_counter()
         for batch in uproot.iterate(fileAndTree, filter_name=usedBranches):
-            currentTime = time.perf_counter()
-            live.update(f'Processed batches: {processedBatches:5d}\nProcessed events: {eventsProcessed:8d}\nCompletion: {eventsProcessed/totalEvents:.2%}\nCurrent time: {currentTime-startTime:.3g}')
             if limitInputs is not None and eventsProcessed >= limitInputs:
                 break
 
@@ -89,8 +87,13 @@ def getInputSketch(fileList, unprescaledTriggers, limitInputs=None, ntdigest=20)
                 )[0]
             eventsProcessed += len(batch)
             processedBatches += 1
+            currentTime = time.perf_counter()
+            live.update(f'Processed batches: {processedBatches:5d}\nProcessed events: {eventsProcessed:8d}\nCompletion: {eventsProcessed/totalEvents:.2%}\nCurrent time: {currentTime-startTime:.3g}\nAverage interval time:{(currentTime-startTime)/processedBatches:.4g}s')
     pureFractions = pureCounts/counts
     pureFractionThresholds = (pureFractionThresholds[:-1]+pureFractionThresholds[1:])/2.0
+    nonNaNEntries = ~np.isnan(pureFractions)
+    pureFractions = pureFractions[nonNaNEntries]
+    pureFractionThresholds = pureFractionThresholds[nonNaNEntries]
     return overall_tsketchEnsemble, pureFractions, pureFractionThresholds
 
 def getInputs(fileList, unprescaledTriggers, limitInputs=None):
