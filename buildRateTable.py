@@ -8,6 +8,7 @@ import yaml
 import json
 import src.utils as utils
 import src.rate_table as rateTableUtils
+import joblib
 
 console = Console()
 
@@ -18,35 +19,32 @@ def main(params):
 
     allFiles = utils.buildFileList(filesPath)
 
-    scores, pureScores = rateTableUtils.getInputs(
+    console.log('Making sketch')
+    overall_sketches, pureFractions, pureFractionThresholds = rateTableUtils.getInputSketch(
         allFiles,
         params['unprescaled_triggers'],
-        limitInputs=params['limitInputs'],
+        limitInputs=[params['limitInputs']]
     )
-    nEvents = len(scores)
 
-    console.log('Bootstrapping and making rates for overall rates')
-    rateTable = rateTableUtils.makeRateTable(
-        rateTableUtils.bootstrapScores(
-            scores,
-            nTrials=params['bootstrapTrials'],
-        ),
-        denom = nEvents,
+    console.log('making rates for overall rates')
+    rateTable = rateTableUtils.makeRateTableFromSketch(
+        overall_sketches,
         thresholdLow = params['thresholdLow'],
         thresholdHigh = params['thresholdHigh'],
         numThresholds = params['nThresholds'],
+
     )
 
-    console.log('Bootstrapping and making rates for pure rates')
-    pureRateTable = rateTableUtils.makeRateTable(
-        rateTableUtils.bootstrapScores(
-            pureScores,
-            nTrials=params['bootstrapTrials'],
-        ),
-        denom = nEvents,
-        thresholdLow = params['thresholdLow'],
-        thresholdHigh = params['thresholdHigh'],
-        numThresholds = params['nThresholds'],
+    console.log('Modeling pure fractions')
+    pureFractionModel = rateTableUtils.makePureFractionModel(
+        pureFractions,
+        pureFractionThresholds,
+    )
+    
+    console.log('making rates for pure rates')
+    pureRateTable = rateTableUtils.makePureRates(
+        rateTable,
+        pureFractionModel
     )
 
     console.log('Writing rate tables')
@@ -55,7 +53,12 @@ def main(params):
         pureRateTable,
         "data/rateTable.json",
     )
+
+    console.log('Writing pure fraction model')
+    joblib.dump(pureFractionModel, "data/pure_fraction_model.joblib")
+    
     console.log('Done with rate tables')
+
 
 if __name__ == '__main__':
     with open('params.yaml', 'r') as the_file:

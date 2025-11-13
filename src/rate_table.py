@@ -9,9 +9,87 @@ import numpy as np
 from . import utils
 import json
 import time
+from datasketches import tdigest_float
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import mean_squared_error, mean_absolute_error
+from sklearn.pipeline import Pipeline
+from sklearn.gaussian_process import GaussianProcessRegressor
+from sklearn.gaussian_process import kernels as gpkernels
+from sklearn.preprocessing import StandardScaler
 
 console = Console()
 nprng = np.random.default_rng(42)
+
+def getInputSketch(fileList, unprescaledTriggers, limitInputs=None, ntdigest=20):
+    fileAndTree = [x+':Events' for x in fileList]
+    branchesToLoad = [
+        'run',
+        'CICADAUnpacked_CICADAScore',
+    ]+unprescaledTriggers
+
+    test_chain = ROOT.TChain('Events')
+    for fileName in fileList:
+        test_chain.Add(fileName)
+    if limitInputs is None:
+        totalEvents = test_chain.GetEntries()
+    else:
+        totalEvents = min(limitInputs, test_chain.GetEntries())
+
+    usedBranches = lambda x: x in branchesToLoad
+
+    overall_tsketchEnsemble = [tdigest_float() for _ in range(ntdigest)]
+
+    counts = None
+    pureCounts = None
+    pureFractionThresholds = np.linspace(
+        0.0,
+        256.0,
+        num=256+1,
+        endpoint=True,
+    )
+                
+    with Live(console=console) as live:
+        eventsProcessed=0
+        processedBatches=0
+        startTime = time.perf_counter()
+        for batch in uproot.iterate(fileAndTree, filter_name=usedBranches):
+            currentTime = time.perf_counter()
+            live.update(f'Processed batches: {processedBatches:5d}\nProcessed events: {eventsProcessed:8d}\nCompletion: {eventsProcessed/totalEvents:.2%}\nCurrent time: {currentTime-startTime:.3g}')
+            if limitInputs is not None and eventsProcessed >= limitInputs:
+                break
+
+            scores = np.array(batch.CICADAUnpacked_CICADAScore)
+            batch_unprescaled_triggers = np.zeros((len(batch.CICADAUnpacked_CICADAScore)))
+            for unprescaled_trigger in unprescaledTriggers:
+                batch_unprescaled_triggers += np.array(batch[unprescaled_trigger])
+            batch_pure_events = batch_unprescaled_triggers == 0
+            batch_pure_scores = np.array(batch.CICADAUnpacked_CICADAScore)[batch_pure_events]
+
+            split_scores = np.array_split(scores, ntdigest)
+            for index, score_array in enumerate(split_scores):
+                overall_tsketchEnsemble[index].update(score_array)
+
+            if counts is None:
+                counts, _ = np.histogram(
+                    scores,
+                    bins=pureFractionThresholds,
+                )
+                pureCounts, _ = np.histogram(
+                    batch_pure_scores,
+                    bins=pureFractionThresholds
+                )
+            else:
+                counts += np.histogram(
+                    scores,
+                    bins=pureFractionThresholds
+                )[0]
+                pureCounts += np.histogram(
+                    batch_pure_scores,
+                    bins=pureFractionThresholds
+                )[0]
+    pureFractions = pureCounts/counts
+    pureFractionThresholds = (pureFractionThresholds[:-1]+pureFractionThresholds[1:])/2.0
+    return overall_tsketchEnsemble, pureFractions, pureFractionThresholds
 
 def getInputs(fileList, unprescaledTriggers, limitInputs=None):
     file_and_tree = [x+':Events' for x in fileList]
@@ -96,6 +174,29 @@ def makeRateTable(scoreSamples, denom, thresholdLow=0.0, thresholdHigh=256.0, nu
 
     return rateTable
 
+def makeRateTableFromSketch(sketch_ensemble, thresholdLow=0.0, thresholdHigh=256.0, numThresholds=(256*4+1)):
+    thresholds = np.linspace(
+        thresholdLow,
+        thresholdHigh,
+        num=numThresholds,
+    )
+
+    rateTable = {}
+    rateTable['central_value'] = {}
+    rateTable['uncertainty'] = {}
+
+    for index, threshold in enumerate(thresholds):
+        effs = np.array([sketch.get_rank(threshold) for sketch in sketch_ensemble])
+        rates = utils.convertEffToRate(effs)
+
+        meanRate = np.mean(rates)
+        stdRate = np.std(rates)
+
+        rateTable['central_value'][threshold] = meanRate
+        rateTable['uncertainty'][threshold] = stdRate
+
+    return rateTable
+
 def writeRateTables(rateTable, pureRateTable, outputLocation):
     totalRateTable = {
         'overall': rateTable,
@@ -108,3 +209,67 @@ def writeRateTables(rateTable, pureRateTable, outputLocation):
             the_file,
             indent=3
         )
+
+def makePureFractionModel(pureFractions, pureThresholds):
+    x = pureFractions.reshape((-1,1))
+    y = pureThresholds
+    x_train, x_test, y_train, y_test = train_test_split(
+        x,
+        y,
+        test_size=0.3,
+        random_state=123,
+    )
+    kernel = gpkernels.RBF(length_scale=1.0, length_scale_bounds = (1.0, 10.0))+gpkernels.WhiteKernel()
+    model_pipeline = Pipeline(
+        [
+            (
+                'standard_scaling',
+                StandardScaler()
+            ),
+            (
+                'gaussian_process',
+                GaussianProcessRegressor(
+                    kernel=kernel,
+                    alpha = y_train + 1e-6,
+                    n_restarts_optimizer=3,
+                    random_state=123,
+                )
+            )
+        ]
+    )
+    model_pipeline.fit(
+        x_train,
+        y_train,
+    )
+
+    y_predict = model_pipeline.predict(x_test)
+    rmse = np.sqrt(mean_squared_error(y_test, y_predict))
+    mae = mean_absolute_error(y_test, y_predict)
+    console.log(f'Pure fraction model: RMSE: {rmse:0.3f}, MAE: {mae:0.3f}')
+    return model_pipeline
+
+#TODO this assumes that the only error here is the error in the rate itself
+#which is not true, we have some error from the pure rate model itself
+#but this is a first approximation
+def makePureRates(rateTable, pureFractionModel):
+    pureRateTable = {}
+    pureRateTable['central_value'] = {}
+    pureRateTable['uncertainty'] = {}
+    print(rateTable)
+    for threshold in rateTable['central_value']:
+        overallRate = rateTable['central_value'][threshold]
+        uncertainty = rateTable['uncertainty'][threshold]
+
+        pureFrac, pureFracUncert = pureFractionModel.predict(np.array([threshold]).reshape((-1,1)), return_std=True)
+        pureFrac = pureFrac[0]
+        pureFracUncert = pureFracUncert[0]
+        
+        pureRate = pureFrac*overallRate
+        #pureRateUncert = np.sqrt((pureFracUncert/pureFrac)**2+(uncertainty/overallRate)**2) * pureFrac
+        pureRateUncert = pureFrac*uncertainty
+        pureRateTable['central_value'][threshold] = pureRate
+        pureRateTable['uncertainty'][threshold] = pureRateUncert
+    return pureRateTable
+
+def writePureFractionModel():
+    pass

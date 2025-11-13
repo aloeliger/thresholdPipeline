@@ -8,3 +8,4 @@ mlflow
 matplotlib
 pytest-mock
 joblib
+datasketches
