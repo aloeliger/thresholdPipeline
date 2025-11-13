@@ -23,7 +23,7 @@ def main(params):
     overall_sketches, pureFractions, pureFractionThresholds = rateTableUtils.getInputSketch(
         allFiles,
         params['unprescaled_triggers'],
-        limitInputs=[params['limitInputs']]
+        limitInputs=params['limitInputs']
     )
 
     console.log('making rates for overall rates')
