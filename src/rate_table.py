@@ -88,7 +88,7 @@ def getInputSketch(fileList, unprescaledTriggers, limitInputs=None, ntdigest=20)
             eventsProcessed += len(batch)
             processedBatches += 1
             currentTime = time.perf_counter()
-            live.update(f'Processed batches: {processedBatches:5d}\nProcessed events: {eventsProcessed:8d}\nCompletion: {eventsProcessed/totalEvents:.2%}\nCurrent time: {currentTime-startTime:.3g}\nAverage interval time:{(currentTime-startTime)/processedBatches:.4g}s')
+            live.update(f'Processed batches: {processedBatches:5d}\nProcessed events: {eventsProcessed:8d}\nCompletion: {eventsProcessed/totalEvents:.2%}\nCurrent time: {currentTime-startTime:.3g}\nAverage interval time: {(currentTime-startTime)/processedBatches:.4g}s')
     pureFractions = pureCounts/counts
     pureFractionThresholds = (pureFractionThresholds[:-1]+pureFractionThresholds[1:])/2.0
     nonNaNEntries = ~np.isnan(pureFractions)
@@ -191,7 +191,7 @@ def makeRateTableFromSketch(sketch_ensemble, thresholdLow=0.0, thresholdHigh=256
     rateTable['uncertainty'] = {}
 
     for index, threshold in enumerate(thresholds):
-        effs = np.array([sketch.get_rank(threshold) for sketch in sketch_ensemble])
+        effs = 1.0-np.array([sketch.get_rank(threshold) for sketch in sketch_ensemble])
         rates = utils.convertEffToRate(effs)
 
         meanRate = np.mean(rates)
@@ -260,7 +260,6 @@ def makePureRates(rateTable, pureFractionModel):
     pureRateTable = {}
     pureRateTable['central_value'] = {}
     pureRateTable['uncertainty'] = {}
-    print(rateTable)
     for threshold in rateTable['central_value']:
         overallRate = rateTable['central_value'][threshold]
         uncertainty = rateTable['uncertainty'][threshold]
