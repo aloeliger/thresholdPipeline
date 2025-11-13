@@ -93,10 +93,10 @@ def pureThresholds():
     return np.array([10.0, 20.0, 30.0])
 
 def testMakePureRateModel(pureFractions, pureThresholds):
-    model = rate_table.makePureRateModel(pureFractions, pureThresholds)
+    model = rate_table.makePureFractionModel(pureFractions, pureThresholds)
 
 def testMakePureRates(pureFractions, pureThresholds, rateTable):
-    model = rate_table.makePureRateModel(pureFractions, pureThresholds)
+    model = rate_table.makePureFractionModel(pureFractions, pureThresholds)
     pureRateTable = rate_table.makePureRates(rateTable, model)
     assert isinstance(pureRateTable, dict)
     assert "central_value" in pureRateTable

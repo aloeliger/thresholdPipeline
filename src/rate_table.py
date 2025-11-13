@@ -87,6 +87,8 @@ def getInputSketch(fileList, unprescaledTriggers, limitInputs=None, ntdigest=20)
                     batch_pure_scores,
                     bins=pureFractionThresholds
                 )[0]
+            eventsProcessed += len(batch)
+            processedBatches += 1
     pureFractions = pureCounts/counts
     pureFractionThresholds = (pureFractionThresholds[:-1]+pureFractionThresholds[1:])/2.0
     return overall_tsketchEnsemble, pureFractions, pureFractionThresholds
@@ -271,5 +273,3 @@ def makePureRates(rateTable, pureFractionModel):
         pureRateTable['uncertainty'][threshold] = pureRateUncert
     return pureRateTable
 
-def writePureFractionModel():
-    pass
