@@ -24,6 +24,7 @@ nprng = np.random.default_rng(42)
 def getInputSketch(
         fileList,
         unprescaledTriggers,
+        scoreName = 'CICADAUnpacked_CICADAScore',
         thresholdLow=0.0,
         thresholdHigh=256.0,
         nThresholds=257,
@@ -32,7 +33,7 @@ def getInputSketch(
     fileAndTree = [x+':Events' for x in fileList]
     branchesToLoad = [
         'run',
-        'CICADAUnpacked_CICADAScore',
+        scoreName,
     ]+unprescaledTriggers
 
     test_chain = ROOT.TChain('Events')

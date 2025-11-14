@@ -1,4 +1,5 @@
 files_path: /hdfs/store/user/aloeliger/CICADATraining2026/ZeroBias_Run2025G/
+score_name: CICADA2025_CICADAScore
 unprescaled_triggers:
 - L1_DoubleEG8er2p5_HTT300er
 - L1_DoubleEG8er2p5_HTT320er
