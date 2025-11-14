@@ -20,7 +20,16 @@ def main(params):
     allFiles = utils.buildFileList(filesPath)
 
     console.log('Making sketch')
-    overall_sketches, pureFractions, pureFractionThresholds = rateTableUtils.getInputSketch(
+    # overall_sketches, pureFractions, pureFractionThresholds = rateTableUtils.getInputSketch(
+    #     allFiles,
+    #     params['unprescaled_triggers'],
+    #     scoreName = params['score_name'],
+    #     thresholdLow=params['thresholdLow'],
+    #     thresholdHigh=params['thresholdHigh'],
+    #     nThresholds=params['nThresholds'],
+    #     limitInputs=params['limitInputs']
+    # )
+    overallScores, pureFractions, pureFractionThresholds = rateTableUtils.getInputs(
         allFiles,
         params['unprescaled_triggers'],
         scoreName = params['score_name'],
@@ -30,13 +39,22 @@ def main(params):
         limitInputs=params['limitInputs']
     )
 
+    
+
     console.log('making rates for overall rates')
-    rateTable = rateTableUtils.makeRateTableFromSketch(
-        overall_sketches,
+    # rateTable = rateTableUtils.makeRateTableFromSketch(
+    #     overall_sketches,
+    #     thresholdLow = params['thresholdLow'],
+    #     thresholdHigh = params['thresholdHigh'],
+    #     numThresholds = params['nThresholds'],
+
+    # )
+    rateTable = rateTableUtils.makeRateTable(
+        rateTableUtils.bootstrapScores(overallScores),
+        denom = len(overallScores),
         thresholdLow = params['thresholdLow'],
         thresholdHigh = params['thresholdHigh'],
         numThresholds = params['nThresholds'],
-
     )
 
     console.log('Modeling pure fractions')

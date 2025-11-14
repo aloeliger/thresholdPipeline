@@ -48,7 +48,7 @@ def getInputSketch(
 
     usedBranches = lambda x: x in branchesToLoad
 
-    overall_tsketchEnsemble = [tdigest_float(k=20000) for _ in range(ntdigest)]
+    overall_tsketchEnsemble = [tdigest_float(k=50000) for _ in range(ntdigest)]
 
     counts = None
     pureCounts = None
@@ -109,11 +109,19 @@ def getInputSketch(
     pureFractionThresholds = pureFractionThresholds[nonNaNEntries]
     return overall_tsketchEnsemble, pureFractions, pureFractionThresholds
 
-def getInputs(fileList, unprescaledTriggers, limitInputs=None):
+def getInputs(
+        fileList,
+        unprescaledTriggers,
+        scoreName = 'CICADAUnpacked_CICADAScore',
+        thresholdLow = 0.0,
+        thresholdHigh = 256.0,
+        nThresholds=257,
+        limitInputs=None):
     file_and_tree = [x+':Events' for x in fileList]
     branches_to_load = [
         'run',
-        'CICADAUnpacked_CICADAScore',
+        scoreName,
+        'L1_ZeroBias',
     ]+unprescaledTriggers
 
     test_chain = ROOT.TChain('Events')
@@ -125,33 +133,67 @@ def getInputs(fileList, unprescaledTriggers, limitInputs=None):
         totalEvents = min(limitInputs, test_chain.GetEntries())
 
     scores = []
-    pure_scores = []
 
     used_branches = lambda x: x in branches_to_load
+
+    counts = None
+    pureCounts = None
+    pureFractionThresholds = np.linspace(
+        thresholdLow,
+        thresholdHigh,
+        num=nThresholds,
+        endpoint=True,
+    )
 
     with Live(console=console) as live:
         eventsProcessed=0
         processedBatches=0
         startTime = time.perf_counter()
         for batch in uproot.iterate(file_and_tree, filter_name=used_branches):
-            currentTime = time.perf_counter()
-            live.update(f'Processed batches: {processedBatches:5d}\nProcessed events: {eventsProcessed:8d}\nCompletion: {eventsProcessed/totalEvents:.2%}\nCurrent time: {currentTime-startTime:.3g}')
             if limitInputs is not None and eventsProcessed >= limitInputs:
                 break
-            scores+=list(batch.CICADAUnpacked_CICADAScore)
+            batch_scores = np.array(getattr(batch, scoreName))
             #Figure out which scores are pure scores
-            batch_unprescaled_triggers = np.zeros((len(batch.CICADAUnpacked_CICADAScore)))
+            batch_unprescaled_triggers = np.zeros((len(getattr(batch, scoreName))))
+            zeroBias_trigger = np.array(batch.L1_ZeroBias)
             for unprescaled_trigger in unprescaledTriggers:
                 batch_unprescaled_triggers += np.array(batch[unprescaled_trigger])
             batch_pure_events = batch_unprescaled_triggers == 0
-            batch_pure_scores = list(np.array(batch.CICADAUnpacked_CICADAScore)[batch_pure_events])
-            pure_scores += batch_pure_scores
+            batch_pure_scores = list(np.array(getattr(batch, scoreName))[batch_pure_events & zeroBias_trigger])
+            batch_scores = batch_scores[zeroBias_trigger]
+
+            scores+=list(batch_scores)
+
+            if counts is None:
+                counts, _ = np.histogram(
+                    scores,
+                    bins=pureFractionThresholds,
+                )
+                pureCounts, _ = np.histogram(
+                    batch_pure_scores,
+                    bins=pureFractionThresholds
+                )
+            else:
+                counts += np.histogram(
+                    scores,
+                    bins=pureFractionThresholds
+                )[0]
+                pureCounts += np.histogram(
+                    batch_pure_scores,
+                    bins=pureFractionThresholds
+                )[0]
         
             eventsProcessed += len(batch)
             processedBatches += 1
+            currentTime = time.perf_counter()
+            live.update(f'Processed batches: {processedBatches:5d}\nProcessed events: {eventsProcessed:8d}\nCompletion: {eventsProcessed/totalEvents:.2%}\nCurrent time: {currentTime-startTime:.3g}\nAverage batch size {eventsProcessed/processedBatches:0.1f}\nAverage interval time: {(currentTime-startTime)/processedBatches:.4g}s')
     scores = np.array(scores)
-    pure_scores = np.array(pure_scores)
-    return scores, pure_scores
+    pureFractions = pureCounts/counts
+    pureFractionThresholds = (pureFractionThresholds[:-1]+pureFractionThresholds[1:])/2.0
+    nonNaNEntries = ~np.isnan(pureFractions)
+    pureFractions = pureFractions[nonNaNEntries]
+    pureFractionThresholds = pureFractionThresholds[nonNaNEntries]
+    return scores, pureFractions, pureFractionThresholds
 
 def bootstrapScores(scores, nTrials=3000):
     score_samples = []
