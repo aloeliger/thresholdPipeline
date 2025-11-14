@@ -240,6 +240,7 @@ def makePureFractionModel(pureFractions, pureThresholds):
     lengthScaleMidpoint = (lengthScaleLow+lengthScaleHigh)/2.0
     
     #kernel = gpkernels.RBF(length_scale=1.0, length_scale_bounds = (1.0, 10.0))+gpkernels.WhiteKernel()
+    console.log(f'Using kernel parameters: low {lengthScaleLow:.2f}, mid {lengthScaleMidpoint:.2f}, high {lengthScaleHigh:.2f}')
     kernel = gpkernels.RBF(length_scale=lengthScaleMidpoint, length_scale_bounds = (lengthScaleLow, lengthScaleHigh))+gpkernels.WhiteKernel()
     model_pipeline = Pipeline(
         [

@@ -20,14 +20,16 @@ def main(params):
         overallThresholds,
         overallRates,
         overallUncertainties,
-        random_state=42
+        random_state=42,
+        test_size = params['testSize'],
     )
 
     train_pure_x, test_pure_x, train_pure_y, test_pure_y, train_pure_uncertainties, test_pure_uncertainties = train_test_split(
         pureThresholds,
         pureRates,
         pureUncertainties,
-        random_state=42
+        random_state=42,
+        test_size = params['testSize'],
     )
 
     overall_model = modeling.trainModel(

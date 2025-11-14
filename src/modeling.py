@@ -27,7 +27,7 @@ def trainModel(x, y, uncertainties, kernelLengthScaleLow=1e-1, kernelLengthScale
     thresholdHigh = np.max(thresholdDelta)
     thresholdMidPoint = (thresholdLow+thresholdHigh)/2.0
     
-    gp_kernel = 1 * sklearn.gaussian_process.kernels.RBF(length_scale=thresholdMidPoint, length_scale_bounds=(thresholdLow, thresholdHigh))
+    gp_kernel = 1 * sklearn.gaussian_process.kernels.RBF(length_scale=thresholdMidPoint, length_scale_bounds=(thresholdLow, thresholdHigh))+sklearn.gaussian_process.kernels.WhiteKernel()
     gp_pipeline = sklearn.pipeline.Pipeline(
         [
             (
