@@ -67,11 +67,11 @@ def getInputSketch(
                 break
 
             scores = np.array(getattr(batch, scoreName))
-            batch_unprescaled_triggers = np.zeros((len(batch.CICADAUnpacked_CICADAScore)))
+            batch_unprescaled_triggers = np.zeros((len(getattr(batch, scoreName))))
             for unprescaled_trigger in unprescaledTriggers:
                 batch_unprescaled_triggers += np.array(batch[unprescaled_trigger])
             batch_pure_events = batch_unprescaled_triggers == 0
-            batch_pure_scores = np.array(batch.CICADAUnpacked_CICADAScore)[batch_pure_events]
+            batch_pure_scores = np.array(getattr(batch, scoreName))[batch_pure_events]
 
             split_scores = np.array_split(scores, ntdigest)
             for index, score_array in enumerate(split_scores):
