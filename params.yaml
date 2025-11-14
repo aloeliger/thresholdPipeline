@@ -1,5 +1,5 @@
 files_path: 
-  /hdfs/store/user/aloelige/ZeroBias/Operations_ZeroBias_Run2025C_Run392991_05Jun2025
+  /store/user/aloeliger/CICADATraining2026/ZeroBias_Run2025G/
 unprescaled_triggers:
 - L1_DoubleEG8er2p5_HTT300er
 - L1_DoubleEG8er2p5_HTT320er

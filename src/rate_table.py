@@ -42,6 +42,7 @@ def getInputSketch(
         totalEvents = test_chain.GetEntries()
     else:
         totalEvents = min(limitInputs, test_chain.GetEntries())
+    console.log(f'Aiming to process: {totalEvents:>10d} Events')
 
     usedBranches = lambda x: x in branchesToLoad
 
