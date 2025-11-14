@@ -34,6 +34,7 @@ def getInputSketch(
     branchesToLoad = [
         'run',
         scoreName,
+        'L1_ZeroBias',
     ]+unprescaledTriggers
 
     test_chain = ROOT.TChain('Events')
@@ -68,10 +69,12 @@ def getInputSketch(
 
             scores = np.array(getattr(batch, scoreName))
             batch_unprescaled_triggers = np.zeros((len(getattr(batch, scoreName))))
+            zeroBias_trigger = np.array(batch.L1_ZeroBias)
             for unprescaled_trigger in unprescaledTriggers:
                 batch_unprescaled_triggers += np.array(batch[unprescaled_trigger])
             batch_pure_events = batch_unprescaled_triggers == 0
-            batch_pure_scores = np.array(getattr(batch, scoreName))[batch_pure_events]
+            batch_pure_scores = np.array(getattr(batch, scoreName))[batch_pure_events & zeroBias_trigger]
+            scores = scores[zeroBias_trigger]
 
             split_scores = np.array_split(scores, ntdigest)
             for index, score_array in enumerate(split_scores):
@@ -98,7 +101,7 @@ def getInputSketch(
             eventsProcessed += len(batch)
             processedBatches += 1
             currentTime = time.perf_counter()
-            live.update(f'Processed batches: {processedBatches:5d}\nProcessed events: {eventsProcessed:8d}\nCompletion: {eventsProcessed/totalEvents:.2%}\nCurrent time: {currentTime-startTime:.3g}\nAverage interval time: {(currentTime-startTime)/processedBatches:.4g}s')
+            live.update(f'Processed batches: {processedBatches:5d}\nProcessed events: {eventsProcessed:8d}\nCompletion: {eventsProcessed/totalEvents:.2%}\nCurrent time: {currentTime-startTime:.3g}\nAverage batch size {eventsProcessed/processedBatches:0.1f}\nAverage interval time: {(currentTime-startTime)/processedBatches:.4g}s')
     pureFractions = pureCounts/counts
     pureFractionThresholds = (pureFractionThresholds[:-1]+pureFractionThresholds[1:])/2.0
     nonNaNEntries = ~np.isnan(pureFractions)
