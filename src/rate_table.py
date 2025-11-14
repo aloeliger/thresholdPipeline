@@ -16,6 +16,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.gaussian_process import GaussianProcessRegressor
 from sklearn.gaussian_process import kernels as gpkernels
 from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVR
 
 console = Console()
 nprng = np.random.default_rng(42)
@@ -225,21 +226,25 @@ def makePureFractionModel(pureFractions, pureThresholds):
         random_state=123,
     )
     #kernel = gpkernels.RBF(length_scale=1.0, length_scale_bounds = (1.0, 10.0))+gpkernels.WhiteKernel()
-    kernel = gpkernels.RBF(length_scale=1.0, length_scale_bounds = (1e-2, 10.0))+gpkernels.WhiteKernel()
+    #kernel = gpkernels.RBF(length_scale=1.0, length_scale_bounds = (1e-2, 10.0))+gpkernels.WhiteKernel()
     model_pipeline = Pipeline(
         [
             (
                 'standard_scaling',
                 StandardScaler()
             ),
+            # (
+            #     'gaussian_process',
+            #     GaussianProcessRegressor(
+            #         kernel=kernel,
+            #         alpha = y_train + 1e-6,
+            #         n_restarts_optimizer=3,
+            #         random_state=123,
+            #     )
+            # )
             (
-                'gaussian_process',
-                GaussianProcessRegressor(
-                    kernel=kernel,
-                    alpha = y_train + 1e-6,
-                    n_restarts_optimizer=3,
-                    random_state=123,
-                )
+                'svr',
+                SVR(),
             )
         ]
     )
@@ -265,9 +270,10 @@ def makePureRates(rateTable, pureFractionModel):
         overallRate = rateTable['central_value'][threshold]
         uncertainty = rateTable['uncertainty'][threshold]
 
-        pureFrac, pureFracUncert = pureFractionModel.predict(np.array([threshold]).reshape((-1,1)), return_std=True)
+        #pureFrac, pureFracUncert = pureFractionModel.predict(np.array([threshold]).reshape((-1,1)), return_std=True)
+        pureFrac = pureFractionModel.predict(np.array([threshold]).reshape((-1,1)))
         pureFrac = pureFrac[0]
-        pureFracUncert = pureFracUncert[0]
+        #pureFracUncert = pureFracUncert[0]
         
         pureRate = pureFrac*overallRate
         #pureRateUncert = np.sqrt((pureFracUncert/pureFrac)**2+(uncertainty/overallRate)**2) * pureFrac
