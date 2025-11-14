@@ -48,7 +48,7 @@ def getInputSketch(
 
     usedBranches = lambda x: x in branchesToLoad
 
-    overall_tsketchEnsemble = [tdigest_float(k=500) for _ in range(ntdigest)]
+    overall_tsketchEnsemble = [tdigest_float(k=20000) for _ in range(ntdigest)]
 
     counts = None
     pureCounts = None
