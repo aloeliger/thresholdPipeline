@@ -20,7 +20,14 @@ def loadTrainingData(rateTable):
 
 def trainModel(x, y, uncertainties, kernelLengthScaleLow=1e-1, kernelLengthScaleHigh=10.0):
     x = x.reshape((-1, 1))
-    gp_kernel = 1 * sklearn.gaussian_process.kernels.RBF(length_scale=1.0, length_scale_bounds=(kernelLengthScaleLow, kernelLengthScaleHigh))
+    x_sorted = np.sort(x)
+
+    thresholdDelta = x[1:]-x[:-1]
+    thresholdLow = np.min(thresholdDelta)
+    thresholdHigh = np.max(thresholdDelta)
+    thresholdMidPoint = (thresholdLow+thresholdHigh)/2.0
+    
+    gp_kernel = 1 * sklearn.gaussian_process.kernels.RBF(length_scale=thresholdMidPoint, length_scale_bounds=(thresholdLow, thresholdHigh))
     gp_pipeline = sklearn.pipeline.Pipeline(
         [
             (
@@ -31,7 +38,7 @@ def trainModel(x, y, uncertainties, kernelLengthScaleLow=1e-1, kernelLengthScale
                 'gaussian_process',
                 sklearn.gaussian_process.GaussianProcessRegressor(
                     kernel=gp_kernel,
-                    alpha = (uncertainties**2)+1e-6,
+                    alpha = (uncertainties**2)+1e-6, #this is wrong!
                     n_restarts_optimizer=3,
                     normalize_y=True,
                     random_state=123,

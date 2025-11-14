@@ -21,7 +21,14 @@ from sklearn.svm import SVR
 console = Console()
 nprng = np.random.default_rng(42)
 
-def getInputSketch(fileList, unprescaledTriggers, limitInputs=None, ntdigest=20):
+def getInputSketch(
+        fileList,
+        unprescaledTriggers,
+        thresholdLow=0.0,
+        thresholdHigh=256.0,
+        nThresholds=257,
+        limitInputs=None,
+        ntdigest=20):
     fileAndTree = [x+':Events' for x in fileList]
     branchesToLoad = [
         'run',
@@ -43,9 +50,9 @@ def getInputSketch(fileList, unprescaledTriggers, limitInputs=None, ntdigest=20)
     counts = None
     pureCounts = None
     pureFractionThresholds = np.linspace(
-        0.0,
-        256.0,
-        num=256+1,
+        thresholdLow,
+        thresholdHigh,
+        num=nThresholds,
         endpoint=True,
     )
                 
@@ -225,27 +232,34 @@ def makePureFractionModel(pureFractions, pureThresholds):
         test_size=0.3,
         random_state=123,
     )
+
+    sorted_thresholds = np.sort(x_train)
+    threshold_deltas = x_train[1:]-x_train[:-1]
+    lengthScaleLow = np.min(threshold_deltas)
+    lengthScaleHigh = np.max(threshold_deltas)
+    lengthScaleMidpoint = (lengthScaleLow+lengthScaleHigh)/2.0
+    
     #kernel = gpkernels.RBF(length_scale=1.0, length_scale_bounds = (1.0, 10.0))+gpkernels.WhiteKernel()
-    #kernel = gpkernels.RBF(length_scale=1.0, length_scale_bounds = (1e-2, 10.0))+gpkernels.WhiteKernel()
+    kernel = gpkernels.RBF(length_scale=lengthScaleMidpoint, length_scale_bounds = (lengthScaleLow, lengthScaleHigh))+gpkernels.WhiteKernel()
     model_pipeline = Pipeline(
         [
             (
                 'standard_scaling',
                 StandardScaler()
             ),
-            # (
-            #     'gaussian_process',
-            #     GaussianProcessRegressor(
-            #         kernel=kernel,
-            #         alpha = y_train + 1e-6,
-            #         n_restarts_optimizer=3,
-            #         random_state=123,
-            #     )
-            # )
             (
-                'svr',
-                SVR(),
+                'gaussian_process',
+                GaussianProcessRegressor(
+                    kernel=kernel,
+                    alpha = y_train + 1e-6,
+                    n_restarts_optimizer=3,
+                    random_state=123,
+                )
             )
+            # (
+            #     'svr',
+            #     SVR(),
+            # )
         ]
     )
     model_pipeline.fit(
@@ -270,10 +284,10 @@ def makePureRates(rateTable, pureFractionModel):
         overallRate = rateTable['central_value'][threshold]
         uncertainty = rateTable['uncertainty'][threshold]
 
-        #pureFrac, pureFracUncert = pureFractionModel.predict(np.array([threshold]).reshape((-1,1)), return_std=True)
-        pureFrac = pureFractionModel.predict(np.array([threshold]).reshape((-1,1)))
+        pureFrac, pureFracUncert = pureFractionModel.predict(np.array([threshold]).reshape((-1,1)), return_std=True)
+        #pureFrac = pureFractionModel.predict(np.array([threshold]).reshape((-1,1)))
         pureFrac = pureFrac[0]
-        #pureFracUncert = pureFracUncert[0]
+        pureFracUncert = pureFracUncert[0]
         
         pureRate = pureFrac*overallRate
         #pureRateUncert = np.sqrt((pureFracUncert/pureFrac)**2+(uncertainty/overallRate)**2) * pureFrac

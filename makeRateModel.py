@@ -34,15 +34,11 @@ def main(params):
         train_overall_x,
         train_overall_y,
         train_overall_uncertainties,
-        kernelLengthScaleLow = params['kernelLengthScaleLow'],
-        kernelLengthScaleHigh = params['kernelLengthScaleHigh'],
     )
     pure_model = modeling.trainModel(
         train_pure_x,
         train_pure_y,
         train_pure_uncertainties,
-        kernelLengthScaleLow = params['kernelLengthScaleLow'],
-        kernelLengthScaleHigh = params['kernelLengthScaleHigh'],
     )
 
     joblib.dump(overall_model, 'data/overall_rate_model.joblib')

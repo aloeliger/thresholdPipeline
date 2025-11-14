@@ -23,6 +23,9 @@ def main(params):
     overall_sketches, pureFractions, pureFractionThresholds = rateTableUtils.getInputSketch(
         allFiles,
         params['unprescaled_triggers'],
+        thresholdLow=params['thresholdLow'],
+        thresholdHigh=params['thresholdHigh'],
+        nThresholds=params['nThresholds'],
         limitInputs=params['limitInputs']
     )
 

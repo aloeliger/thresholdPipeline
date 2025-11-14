@@ -136,12 +136,10 @@ unprescaled_triggers:
 - L1_TripleMu_5_4_2p5_DoubleMu_5_2p5_OS_Mass_5to17
 - L1_TripleMu_5_5_3
 - L1_TwoMuShower_Loose
-limitInputs: 500000
+limitInputs: 2500000
 bootstrapTrials: 1000
 thresholdLow: 0.0
 thresholdHigh: 256.0
-nThresholds: 100
+nThresholds: 257
 testSize: 0.3
-kernelLengthScaleLow: 0.1
-kernelLengthScaleHigh: 10.0
 percentageErrorEpsilon: 0.001
