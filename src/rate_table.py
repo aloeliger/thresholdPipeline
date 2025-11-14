@@ -224,7 +224,8 @@ def makePureFractionModel(pureFractions, pureThresholds):
         test_size=0.3,
         random_state=123,
     )
-    kernel = gpkernels.RBF(length_scale=1.0, length_scale_bounds = (1.0, 10.0))+gpkernels.WhiteKernel()
+    #kernel = gpkernels.RBF(length_scale=1.0, length_scale_bounds = (1.0, 10.0))+gpkernels.WhiteKernel()
+    kernel = gpkernels.RBF(length_scale=1.0, length_scale_bounds = (1e-2, 10.0))
     model_pipeline = Pipeline(
         [
             (
