@@ -233,11 +233,7 @@ def makePureFractionModel(pureFractions, pureThresholds):
         random_state=123,
     )
 
-    sorted_thresholds = np.sort(x_train)
-    threshold_deltas = sorted_thresholds[1:]-sorted_thresholds[:-1]
-    lengthScaleLow = np.min(threshold_deltas)
-    lengthScaleHigh = np.max(threshold_deltas)
-    lengthScaleMidpoint = (lengthScaleLow+lengthScaleHigh)/2.0
+    lengthScaleLow, lengthScaleHigh, lengthScaleMidpoint = utils.getLengthScales(x_train)
     
     #kernel = gpkernels.RBF(length_scale=1.0, length_scale_bounds = (1.0, 10.0))+gpkernels.WhiteKernel()
     console.log(f'Using kernel parameters: low {lengthScaleLow:.2f}, mid {lengthScaleMidpoint:.2f}, high {lengthScaleHigh:.2f}')

@@ -4,6 +4,7 @@ import sklearn.gaussian_process
 import sklearn.gaussian_process.kernels
 import sklearn.pipeline
 import numpy as np
+from . import utils
 
 def loadTrainingData(rateTable):
     thresholds = None
@@ -20,12 +21,8 @@ def loadTrainingData(rateTable):
 
 def trainModel(x, y, uncertainties, kernelLengthScaleLow=1e-1, kernelLengthScaleHigh=10.0):
     x = x.reshape((-1, 1))
-    x_sorted = np.sort(x)
-
-    thresholdDelta = x_sorted[1:]-x_sorted[:-1]
-    thresholdLow = np.min(thresholdDelta)
-    thresholdHigh = np.max(thresholdDelta)
-    thresholdMidPoint = (thresholdLow+thresholdHigh)/2.0
+    
+    thresholdLow, thresholdHigh, thresholdMidPoint = utils.getLengthScales(x)
     
     gp_kernel = 1 * sklearn.gaussian_process.kernels.RBF(length_scale=thresholdMidPoint, length_scale_bounds=(thresholdLow, thresholdHigh))+sklearn.gaussian_process.kernels.WhiteKernel()
     gp_pipeline = sklearn.pipeline.Pipeline(

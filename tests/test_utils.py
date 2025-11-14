@@ -1,6 +1,7 @@
 import pytest
 import thresholdPipeline.src.utils as utils
 import os
+import numpy as np
 
 def testBuildFileList(mocker):
     filePath = '/hdfs/store/user/aloelige/ZeroBias/Operations_ZeroBias_Run2025C_Run392991_05Jun2025'
@@ -33,3 +34,16 @@ def testConvertEffToRate():
 def testConvertRateToEff():
     assert utils.convertRateToEff(100.0) != 0.0
     assert utils.convertRateToEff(0.0) == 0.0
+
+@pytest.fixture
+def thresholds():
+    return np.array(
+        [0.0, 2.0, 1.0, 3.0, 4.0, 4.0, 8.0, 9.0, 6.0, 5.0]
+    )
+
+def testGetLengthScales(thresholds):
+    lengthScaleLow, lengthScaleHigh, lengthScaleMidpoint = utils.getLengthScales(thresholds)
+
+    assert(lengthScaleLow == 1.0)
+    assert(lengthScaleHigh == 2.0)
+    assert(lengthScaleMidpoint == 1.5)
