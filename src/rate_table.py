@@ -66,7 +66,7 @@ def getInputSketch(
             if limitInputs is not None and eventsProcessed >= limitInputs:
                 break
 
-            scores = np.array(batch.CICADAUnpacked_CICADAScore)
+            scores = np.array(getattr(batch, scoreName))
             batch_unprescaled_triggers = np.zeros((len(batch.CICADAUnpacked_CICADAScore)))
             for unprescaled_trigger in unprescaledTriggers:
                 batch_unprescaled_triggers += np.array(batch[unprescaled_trigger])
