@@ -1,5 +1,4 @@
-files_path: 
-  /store/user/aloeliger/CICADATraining2026/ZeroBias_Run2025G/
+files_path: /hdfs/store/user/aloeliger/CICADATraining2026/ZeroBias_Run2025G/
 unprescaled_triggers:
 - L1_DoubleEG8er2p5_HTT300er
 - L1_DoubleEG8er2p5_HTT320er
@@ -136,10 +135,10 @@ unprescaled_triggers:
 - L1_TripleMu_5_4_2p5_DoubleMu_5_2p5_OS_Mass_5to17
 - L1_TripleMu_5_5_3
 - L1_TwoMuShower_Loose
-limitInputs: 2500000
+limitInputs:
 bootstrapTrials: 1000
 thresholdLow: 0.0
 thresholdHigh: 256.0
-nThresholds: 257
+nThresholds: 513
 testSize: 0.3
 percentageErrorEpsilon: 0.001
