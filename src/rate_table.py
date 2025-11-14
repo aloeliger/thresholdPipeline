@@ -224,8 +224,8 @@ def writeRateTables(rateTable, pureRateTable, outputLocation):
         )
 
 def makePureFractionModel(pureFractions, pureThresholds):
-    x = pureFractions.reshape((-1,1))
-    y = pureThresholds
+    x = pureThresholds.reshape((-1, 1))
+    y = pureFractions
     x_train, x_test, y_train, y_test = train_test_split(
         x,
         y,
