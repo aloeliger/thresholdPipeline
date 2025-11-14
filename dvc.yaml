@@ -23,6 +23,7 @@ stages:
       - makeRateModel.py
       - data/rateTable.json
       - src/modeling.py
+      - src/utils.py
     params:
       - testSize
     outs:
