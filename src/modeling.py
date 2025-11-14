@@ -22,7 +22,7 @@ def trainModel(x, y, uncertainties, kernelLengthScaleLow=1e-1, kernelLengthScale
     x = x.reshape((-1, 1))
     x_sorted = np.sort(x)
 
-    thresholdDelta = x[1:]-x[:-1]
+    thresholdDelta = x_sorted[1:]-x_sorted[:-1]
     thresholdLow = np.min(thresholdDelta)
     thresholdHigh = np.max(thresholdDelta)
     thresholdMidPoint = (thresholdLow+thresholdHigh)/2.0

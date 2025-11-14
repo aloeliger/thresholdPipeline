@@ -234,7 +234,7 @@ def makePureFractionModel(pureFractions, pureThresholds):
     )
 
     sorted_thresholds = np.sort(x_train)
-    threshold_deltas = x_train[1:]-x_train[:-1]
+    threshold_deltas = sorted_thresholds[1:]-sorted_thresholds[:-1]
     lengthScaleLow = np.min(threshold_deltas)
     lengthScaleHigh = np.max(threshold_deltas)
     lengthScaleMidpoint = (lengthScaleLow+lengthScaleHigh)/2.0
