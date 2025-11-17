@@ -23,6 +23,7 @@ def main(params):
     # overall_sketches, pureFractions, pureFractionThresholds = rateTableUtils.getInputSketch(
     #     allFiles,
     #     params['unprescaled_triggers'],
+    #     params['goodRuns],
     #     scoreName = params['score_name'],
     #     thresholdLow=params['thresholdLow'],
     #     thresholdHigh=params['thresholdHigh'],
@@ -32,6 +33,7 @@ def main(params):
     overallScores, pureFractions, pureFractionThresholds = rateTableUtils.getInputs(
         allFiles,
         params['unprescaled_triggers'],
+        params['goodRuns'],
         scoreName = params['score_name'],
         thresholdLow=params['thresholdLow'],
         thresholdHigh=params['thresholdHigh'],

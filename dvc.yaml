@@ -7,6 +7,8 @@ stages:
       - src/rate_table.py
     params:
       - files_path
+      - score_name
+      - goodRuns
       - unprescaled_triggers
       - limitInputs
       - bootstrapTrials

@@ -18,13 +18,13 @@ def unprescaledTriggers():
     ]
 
 def testGetInputs(fileList, unprescaledTriggers):
-    scores, pureFractions, pureFractionThresholds = rate_table.getInputs(fileList, unprescaledTriggers)
+    scores, pureFractions, pureFractionThresholds = rate_table.getInputs(fileList, unprescaledTriggers, [392991,])
 
     assert scores is not None
     assert(len(pureFractions) == len(pureFractionThresholds))
 
 def testGetInputSketch(fileList, unprescaledTriggers):
-    overall_sketchEnsemble, pureFractions, pureFractionThresholds = rate_table.getInputSketch(fileList, unprescaledTriggers)
+    overall_sketchEnsemble, pureFractions, pureFractionThresholds = rate_table.getInputSketch(fileList, unprescaledTriggers, [392991,])
     assert len(overall_sketchEnsemble) == 20
     assert(len(pureFractions) == len(pureFractionThresholds))
 

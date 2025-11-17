@@ -24,6 +24,7 @@ nprng = np.random.default_rng(42)
 def getInputSketch(
         fileList,
         unprescaledTriggers,
+        goodRuns,
         scoreName = 'CICADAUnpacked_CICADAScore',
         thresholdLow=0.0,
         thresholdHigh=256.0,
@@ -73,8 +74,10 @@ def getInputSketch(
             for unprescaled_trigger in unprescaledTriggers:
                 batch_unprescaled_triggers += np.array(batch[unprescaled_trigger])
             batch_pure_events = batch_unprescaled_triggers == 0
-            batch_pure_scores = np.array(getattr(batch, scoreName))[batch_pure_events & zeroBias_trigger]
-            scores = scores[zeroBias_trigger]
+            run_mask = np.isin(np.array(batch.run), goodRuns)
+            
+            batch_pure_scores = np.array(getattr(batch, scoreName))[batch_pure_events & zeroBias_trigger & run_mask]
+            scores = scores[zeroBias_trigger & run_mask]
 
             split_scores = np.array_split(scores, ntdigest)
             for index, score_array in enumerate(split_scores):
@@ -112,6 +115,7 @@ def getInputSketch(
 def getInputs(
         fileList,
         unprescaledTriggers,
+        goodRuns,
         scoreName = 'CICADAUnpacked_CICADAScore',
         thresholdLow = 0.0,
         thresholdHigh = 256.0,
@@ -159,8 +163,10 @@ def getInputs(
             for unprescaled_trigger in unprescaledTriggers:
                 batch_unprescaled_triggers += np.array(batch[unprescaled_trigger])
             batch_pure_events = batch_unprescaled_triggers == 0
-            batch_pure_scores = list(np.array(getattr(batch, scoreName))[batch_pure_events & zeroBias_trigger])
-            batch_scores = batch_scores[zeroBias_trigger]
+            run_mask = np.isin(np.array(batch.run), goodRuns)
+
+            batch_pure_scores = list(np.array(getattr(batch, scoreName))[batch_pure_events & zeroBias_trigger & run_mask])
+            batch_scores = batch_scores[zeroBias_trigger & run_mask]
 
             scores+=list(batch_scores)
 
