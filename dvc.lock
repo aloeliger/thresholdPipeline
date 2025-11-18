@@ -5,23 +5,73 @@ stages:
     deps:
     - path: buildRateTable.py
       hash: md5
-      md5: f2c8ede92df9582cafb7fc06079f9697
-      size: 1768
+      md5: 32fcb89116752d66ce55baceb10a9a97
+      size: 2665
     - path: src/rate_table.py
       hash: md5
-      md5: d0ebc557054639badae3c6daf82d96de
-      size: 4040
+      md5: e32167f3adc0d735ae6f3e70a21b7220
+      size: 13109
     - path: src/utils.py
       hash: md5
-      md5: 8aab1898c7e89d35c9258d8fd8e405f3
-      size: 474
+      md5: 2f853e59da4e9bbdd9d89f4d42ea51f3
+      size: 870
     params:
       params.yaml:
         bootstrapTrials: 1000
         files_path: 
-          /hdfs/store/user/aloelige/ZeroBias/Operations_ZeroBias_Run2025C_Run392991_05Jun2025
-        limitInputs: 500000
-        nThresholds: 100
+          /hdfs/store/user/aloeliger/CICADATraining2026/ZeroBias_Run2025G/
+        goodRuns:
+        - 398027
+        - 398040
+        - 398081
+        - 398104
+        - 398144
+        - 398183
+        - 398188
+        - 398189
+        - 398203
+        - 398204
+        - 398208
+        - 398227
+        - 398240
+        - 398288
+        - 398293
+        - 398308
+        - 398310
+        - 398315
+        - 398335
+        - 398337
+        - 398348
+        - 398365
+        - 398368
+        - 398391
+        - 398395
+        - 398396
+        - 398149
+        - 398458
+        - 398459
+        - 398515
+        - 398517
+        - 398539
+        - 398540
+        - 398541
+        - 398547
+        - 398548
+        - 398549
+        - 398558
+        - 398593
+        - 398600
+        - 398647
+        - 398648
+        - 398650
+        - 398680
+        - 398802
+        - 398827
+        - 398828
+        - 398860
+        limitInputs: 20000000
+        nThresholds: 1025
+        score_name: CICADA2025_CICADAScore
         thresholdHigh: 256.0
         thresholdLow: 0.0
         unprescaled_triggers:
@@ -161,56 +211,64 @@ stages:
         - L1_TripleMu_5_5_3
         - L1_TwoMuShower_Loose
     outs:
+    - path: data/pure_fraction_model.joblib
+      hash: md5
+      md5: 50473a5de77959ba7a553ede4a8dfa04
+      size: 793374
     - path: data/rateTable.json
       hash: md5
-      md5: 077f7843c16ae74a5764a7cf544b3365
-      size: 16613
+      md5: 909714a7e8867a8cb6ce9cbc07e32523
+      size: 135642
   make_rate_model:
     cmd: python3 makeRateModel.py
     deps:
     - path: data/rateTable.json
       hash: md5
-      md5: 077f7843c16ae74a5764a7cf544b3365
-      size: 16613
+      md5: 909714a7e8867a8cb6ce9cbc07e32523
+      size: 135642
     - path: makeRateModel.py
       hash: md5
-      md5: 69b12106def00fe32c763a1432b9e9b9
-      size: 1795
+      md5: 3556841bf2c57495fa1d00b3a335719d
+      size: 1621
     - path: src/modeling.py
       hash: md5
-      md5: 81eb8877fb0d5ca270944eee81054377
-      size: 1444
+      md5: ea4b8e61a78f8d652f711ad74c918be2
+      size: 1597
+    - path: src/utils.py
+      hash: md5
+      md5: 2f853e59da4e9bbdd9d89f4d42ea51f3
+      size: 870
     params:
       params.yaml:
         testSize: 0.3
     outs:
     - path: data/overall_rate_model.joblib
       hash: md5
-      md5: 29d9a3a6eeb54b1ba5ff4e8b9eaca5dd
-      size: 51894
+      md5: eece6b536f54ea77dd1b5b6ecee11dd5
+      size: 4140374
     - path: data/pure_rate_model.joblib
       hash: md5
-      md5: 29d9a3a6eeb54b1ba5ff4e8b9eaca5dd
-      size: 51894
+      md5: eece6b536f54ea77dd1b5b6ecee11dd5
+      size: 4140374
   evaluate_model:
     cmd: python3 evaluateModels.py
     deps:
     - path: data/overall_rate_model.joblib
       hash: md5
-      md5: 29d9a3a6eeb54b1ba5ff4e8b9eaca5dd
-      size: 51894
+      md5: eece6b536f54ea77dd1b5b6ecee11dd5
+      size: 4140374
     - path: data/pure_rate_model.joblib
       hash: md5
-      md5: 29d9a3a6eeb54b1ba5ff4e8b9eaca5dd
-      size: 51894
+      md5: eece6b536f54ea77dd1b5b6ecee11dd5
+      size: 4140374
     - path: data/rateTable.json
       hash: md5
-      md5: 077f7843c16ae74a5764a7cf544b3365
-      size: 16613
+      md5: 909714a7e8867a8cb6ce9cbc07e32523
+      size: 135642
     - path: evaluateModels.py
       hash: md5
-      md5: 12cb34ffa2a37f2ae0559778dc4d9eb2
-      size: 3045
+      md5: efdf2879297502ef16195115b5ae8f9e
+      size: 3356
     params:
       params.yaml:
         percentageErrorEpsilon: 0.001

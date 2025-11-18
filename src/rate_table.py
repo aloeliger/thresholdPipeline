@@ -64,7 +64,7 @@ def getInputSketch(
         eventsProcessed=0
         processedBatches=0
         startTime = time.perf_counter()
-        for batch in uproot.iterate(fileAndTree, filter_name=usedBranches):
+        for batch in uproot.iterate(fileAndTree, filter_name=usedBranches, step_size='1 GB'):
             if limitInputs is not None and eventsProcessed >= limitInputs:
                 break
 
@@ -153,7 +153,7 @@ def getInputs(
         eventsProcessed=0
         processedBatches=0
         startTime = time.perf_counter()
-        for batch in uproot.iterate(file_and_tree, filter_name=used_branches):
+        for batch in uproot.iterate(file_and_tree, filter_name=used_branches, step_size='1 GB'):
             if limitInputs is not None and eventsProcessed >= limitInputs:
                 break
             batch_scores = np.array(getattr(batch, scoreName))
