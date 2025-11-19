@@ -12,21 +12,23 @@ from rich.console import Console
 
 console = Console()
 
+
 def evaluateModel(x, y, model, epsilon=0.001):
     modelPredictions = model.predict(x.reshape((-1, 1)))
-    #Do an approximate mean absolute percentage error
+    # Do an approximate mean absolute percentage error
     diffs = np.abs(modelPredictions - y)
     fracs = diffs/np.maximum(y, 0.001)
     mean_fracs = np.mean(fracs)
     percentage_error = mean_fracs*100.0
 
     reg_score = r2_score(y, modelPredictions)
-    
+
     return percentage_error, reg_score
+
 
 def main(params):
     exp_name = os.getenv("DVC_EXP_NAME", "manual_run")
-    with mlflow.start_run(run_name=exp_name) as run:
+    with mlflow.start_run(run_name=exp_name):
         overall_model = joblib.load('data/overall_rate_model.joblib')
         pure_model = joblib.load('data/pure_rate_model.joblib')
         
