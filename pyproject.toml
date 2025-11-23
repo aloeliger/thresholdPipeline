@@ -1,0 +1,33 @@
+[project]
+name = "thresholdPipeline"
+version = "0.1.0"
+description = "Derive tables and models for the CICADA thresholds"
+authors = [{name="Andrew"}]
+dependencies = [
+	     "pytest",
+	     "pytest-cov",
+	     "rich",
+	     "scikit-learn",
+	     "numpy",
+	     "dvc[all]",
+	     "mlflow",
+	     "matplotlib",
+	     "pytest-mock",
+	     "joblib",
+	     "datasketches",
+	     "pre-commit",
+	     "ruff",
+	     "pyright"
+]
+
+[tool.ruff]
+lint.select = ["E", "F", "I", "UP", "B", "TID"]
+lint.ignore = ["UP007"]
+target-version = "py39"
+
+[tool.pyright]
+venvPath = "."
+venv = "cicada_env"
+ignore = ["build"]
+reportMissingImports = false
+

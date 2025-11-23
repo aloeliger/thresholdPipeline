@@ -1,0 +1,2 @@
+def testMakeRateModel():
+    pass

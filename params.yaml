@@ -185,7 +185,7 @@ goodRuns:
 - 398827
 - 398828
 - 398860
-limitInputs: 20000000
+limitInputs:
 bootstrapTrials: 1000
 thresholdLow: 0.0
 thresholdHigh: 256.0
