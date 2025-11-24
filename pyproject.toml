@@ -17,7 +17,10 @@ dependencies = [
 	     "datasketches",
 	     "pre-commit",
 	     "ruff",
-	     "pyright"
+	     "pyright",
+	     "tsgauth==0.11.0",
+	     "aiocache",
+	     "redis",
 ]
 
 [tool.ruff]

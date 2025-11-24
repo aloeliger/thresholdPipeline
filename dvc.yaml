@@ -41,3 +41,13 @@ stages:
       - data/pure_rate_model.joblib
     params:
       - percentageErrorEpsilon
+
+  make_online_correction_file:
+    cms: python3 makeOnlineCorrectionFactorTrainingFile.py
+    deps:
+      - makeOnlineCorrectionFactorTrainingFile.py
+      - src/onlineCorrectionFactorFile.py
+    params:
+      - onlineCorrections
+    outs:
+      - data/onlineRates.h5

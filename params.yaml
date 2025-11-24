@@ -192,3 +192,17 @@ thresholdHigh: 256.0
 nThresholds: 1025
 testSize: 0.3
 percentageErrorEpsilon: 0.001
+
+onlineCorrections:
+  runToUse: 398368
+  lowLumi: 10
+  highLumi: 500
+  cicadaTriggers:
+    L1_CICADA_VLoose: 55.75
+    L1_CICADA_Loose: 60.75
+    L1_CICADA_Medium: 62.25
+    L1_CICADA_Tight: 63.5
+    L1_CICADA_VTight: 66.25
+    L1_CICADA_VVTight: 116.5
+    L1_CICADA_VVVTight: 125.0
+    L1_CICADA_VVVVTight: 135.0
