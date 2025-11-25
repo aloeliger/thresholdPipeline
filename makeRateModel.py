@@ -2,10 +2,11 @@
 import json
 
 import joblib
+import numpy as np
 import yaml
 from sklearn.model_selection import train_test_split
 
-import thresholdPipeline.src.modeling as modeling
+import src.modeling as modeling
 
 
 def main(params):
@@ -53,14 +54,14 @@ def main(params):
     )
 
     overall_model = modeling.trainModel(
-        train_overall_x,
-        train_overall_y,
-        train_overall_uncertainties,
+        np.array(train_overall_x),
+        np.array(train_overall_y),
+        np.array(train_overall_uncertainties),
     )
     pure_model = modeling.trainModel(
-        train_pure_x,
-        train_pure_y,
-        train_pure_uncertainties,
+        np.array(train_pure_x),
+        np.array(train_pure_y),
+        np.array(train_pure_uncertainties),
     )
 
     joblib.dump(overall_model, "data/overall_rate_model.joblib")

@@ -7,8 +7,8 @@ import joblib
 import yaml
 from rich.console import Console
 
-import thresholdPipeline.src.rate_table as rateTableUtils
-import thresholdPipeline.src.utils as utils
+import src.rate_table as rateTableUtils
+import src.utils as utils
 
 console = Console()
 
