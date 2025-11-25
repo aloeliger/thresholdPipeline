@@ -43,7 +43,7 @@ stages:
       - percentageErrorEpsilon
 
   make_online_correction_file:
-    cms: python3 makeOnlineCorrectionFactorTrainingFile.py
+    cmd: python3 makeOnlineCorrectionFactorTrainingFile.py
     deps:
       - makeOnlineCorrectionFactorTrainingFile.py
       - src/onlineCorrectionFactorFile.py
