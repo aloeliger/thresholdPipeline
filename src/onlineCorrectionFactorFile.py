@@ -10,7 +10,7 @@ console = Console()
 
 
 def getOMSInfo(run: int, lowLumi: int, highLumi: int) -> dict:
-    request = f"https://cmsoms.cern.ch/agg/api/v1/runs/{run}/l1algorithmtriggers?page[limit]=1000&filter[lumisection_number][GE]={lowLumi}&filter[lumisection_number][LE]={highLumi}"
+    request = f"https://cmsoms.cern.ch/agg/api/v1/runs/{run}/l1algorithmtriggers?page[limit]=10000&filter[lumisection_number][GE]={lowLumi}&filter[lumisection_number][LE]={highLumi}"
 
     auth = tsgauth.oidcauth.DeviceAuth(
         "cmsoms-prod-public", target_client_id="cmsoms-prod", use_auth_file=True
