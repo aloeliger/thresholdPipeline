@@ -26,7 +26,7 @@ def main(params):
     console.log("Collecting rates...")
     for trigger in cicadaTriggers:
         rates[trigger] = onlineCorrectionFactorFile.makeRateList(
-            trigger, cicadaLumiSections[trigger]
+            trigger, cicadaLumiSections
         )
 
     console.log("Making threshold array...")

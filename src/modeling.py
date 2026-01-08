@@ -75,7 +75,9 @@ def makeRatePlot(rateTable, rateModel, output_name):
         [rateTable["uncertainty"][x] for x in rateTable["uncertainty"]]
     )
 
-    rateModelValues, rateModelUncerts = rateModel.predict(thresholds, return_std=True)
+    rateModelValues, rateModelUncerts = rateModel.predict(
+        thresholds.reshape((-1, 1)), return_std=True
+    )
 
     hep.style.use("CMS")
     hep.cms.label("Preliminary", data=True, fontsize=11)

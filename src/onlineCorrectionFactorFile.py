@@ -3,7 +3,10 @@ import h5py
 import numpy as np
 import requests
 import tsgauth.oidcauth
+from rich.console import Console
 from rich.progress import track
+
+console = Console()
 
 
 def getOMSInfo(run: int, lowLumi: int, highLumi: int) -> dict:
@@ -34,6 +37,8 @@ def filterTriggers(response_json: dict, cicadaTriggers: list) -> dict:
 
 def makeRateList(trigger: str, lumiSections: dict) -> np.ndarray:
     rates = []
+    total_lumis = len(lumiSections[trigger])
+    console.log(f"Total lumis for trigger: {trigger}, {total_lumis}")
     for lumiSection in lumiSections[trigger]:
         rate = lumiSection["attributes"]["post_dt_physics_rate"]
         rates.append(rate)
