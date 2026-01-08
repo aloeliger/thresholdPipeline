@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+import matplotlib.pyplot as plt
+import mplhep as hep
 import numpy as np
 import sklearn
 import sklearn.gaussian_process
@@ -62,3 +64,57 @@ def trainModel(
 
     gp_pipeline.fit(x, y)
     return gp_pipeline
+
+
+def makeRatePlot(rateTable, rateModel, output_name):
+    thresholds = np.array([float(x) for x in dict(rateTable["central_value"]).keys()])
+    tableValues = np.array(
+        [rateTable["central_value"][x] for x in rateTable["central_value"]]
+    )
+    tableUncerts = np.array(
+        [rateTable["uncertainty"][x] for x in rateTable["uncertainty"]]
+    )
+
+    rateModelValues, rateModelUncerts = rateModel.predict(thresholds, return_std=True)
+
+    hep.style.use("CMS")
+    hep.cms.label("Preliminary", data=True, fontsize=11)
+
+    plt.plot(thresholds, tableValues, label="Rate table predicted values")
+
+    plt.fill_between(
+        thresholds,
+        tableValues - tableUncerts,
+        tableValues + tableUncerts,
+        alpha=0.5,
+        label="Table value uncertainties",
+    )
+
+    plt.plot(
+        thresholds,
+        rateModelValues,
+        label="Fit rate model predictions",
+        linestyle="--",
+    )
+
+    plt.fill_between(
+        thresholds,
+        rateModelValues - rateModelUncerts,
+        rateModelValues + rateModelUncerts,
+    )
+
+    plt.yscale("log")
+    plt.ylabel("Rate (kHz)")
+    plt.xlabel("CICADA Threshold")
+    plt.legend(loc="upper right")
+
+    plt.tight_layout()
+    plt.savefig(
+        f"{output_name}.png",
+        bbox_inches="tight",
+    )
+
+    plt.savefig(
+        f"{output_name}.pdf",
+        bbox_inches="tight",
+    )

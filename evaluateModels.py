@@ -105,6 +105,15 @@ def main(params):
         mlflow.log_metric("approx_pure_percent_error", pure_percentage_accuracy)
         mlflow.log_metric("pure_r2", pure_r2)
 
+        # Make rate plots
+        modeling.makeRatePlot(
+            rateTable, overall_model, output_name="data/overall_rate_plot"
+        )
+
+        modeling.makeRatePlot(
+            pureRateTable, pure_model, output_name="data/pure_rate_plot"
+        )
+
 
 if __name__ == "__main__":
     with open("params.yaml") as the_file:
