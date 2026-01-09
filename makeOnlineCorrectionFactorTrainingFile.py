@@ -1,6 +1,7 @@
 import yaml
 from rich.console import Console
 
+import src.omsUtils as ou
 import src.onlineCorrectionFactorFile as onlineCorrectionFactorFile
 
 console = Console()
@@ -9,7 +10,7 @@ console = Console()
 def main(params):
     console.log("Making online rates...")
     console.log("Requesting information from OMS...")
-    allLumiSections = onlineCorrectionFactorFile.getOMSInfo(
+    allLumiSections = ou.getOMSInfo(
         run=params["onlineCorrections"]["runToUse"],
         lowLumi=params["onlineCorrections"]["lowLumi"],
         highLumi=params["onlineCorrections"]["highLumi"],
@@ -17,7 +18,7 @@ def main(params):
 
     cicadaTriggers = list(params["onlineCorrections"]["cicadaTriggers"].keys())
     console.log("Filtering down to relevant triggers...")
-    cicadaLumiSections = onlineCorrectionFactorFile.filterTriggers(
+    cicadaLumiSections = ou.filterTriggers(
         response_json=allLumiSections,
         cicadaTriggers=cicadaTriggers,
     )
@@ -25,9 +26,7 @@ def main(params):
     rates = {}
     console.log("Collecting rates...")
     for trigger in cicadaTriggers:
-        rates[trigger] = onlineCorrectionFactorFile.makeRateList(
-            trigger, cicadaLumiSections
-        )
+        rates[trigger] = ou.makeRateList(trigger, cicadaLumiSections)
 
         # OMS reports in Hz.
         # we change to kHz to match our table and model
