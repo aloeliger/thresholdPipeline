@@ -68,9 +68,14 @@ stages:
       - data/rate_model_correction_model.joblib
       - data/rate_table_correction_model.joblib
 
-  # make_final_rate_table:
-  #   cmd: python3 generateFinalRateTable.py
-  #   deps:
-  #     - generateFinalRateTable.py
-  #     - data/overall_rate_model.joblib
-  #     - data/pure_rate_model.joblib
+  make_final_rate_table:
+    cmd: python3 generateFinalRateTable.py
+    deps:
+      - generateFinalRateTable.py
+      - data/overall_rate_model.joblib
+      - data/pure_rate_model.joblib
+      - data/rateTable.json
+      - data/rate_model_correction_model.joblib
+      - data/rate_table_correction_model.joblib
+    outs:
+      - data/final_rate_table.json
