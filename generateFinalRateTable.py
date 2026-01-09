@@ -55,13 +55,15 @@ def main(params):
     rateTableCorrectionModel = joblib.load("data/rate_table_correction_model.joblib")
     rateTableCorrectionFactors = rateTableCorrectionModel.predict(
         thresholds.reshape((-1, 1))
-    )
+    ).reshape((-1,))
     oRateTableRates = np.array(
         [float(x) for x in original_table["overall"]["central_value"].values()]
     )
     pRateTableRates = np.array(
         [float(x) for x in original_table["pure"]["central_value"].values()]
     )
+    assert len(rateTableCorrectionFactors) == len(oRateTableRates)
+    assert len(rateTableCorrectionFactors) == len(pRateTableRates)
     assert rateTableCorrectionFactors.shape == oRateTableRates.shape
     assert rateTableCorrectionFactors.shape == pRateTableRates.shape
     oRateTableCorrected = rateTableCorrectionFactors * oRateTableRates
@@ -78,7 +80,7 @@ def main(params):
 
     console.log("Getting correction factor altered rate model table")
 
-    rateModelCorrectionModel = joblib.load("rate_model_correction_model.joblib")
+    rateModelCorrectionModel = joblib.load("data/rate_model_correction_model.joblib")
     rateModelCorrectionFactors = rateModelCorrectionModel.predict(
         thresholds.reshape((-1, 1))
     )
@@ -96,7 +98,7 @@ def main(params):
 
     console.log("Writing final table")
 
-    with open("data/final_rate_table.json") as theFile:
+    with open("data/final_rate_table.json", "w") as theFile:
         json.dump(full_rate_table, theFile, indent=3)
 
 
