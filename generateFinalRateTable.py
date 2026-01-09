@@ -83,7 +83,7 @@ def main(params):
     rateModelCorrectionModel = joblib.load("data/rate_model_correction_model.joblib")
     rateModelCorrectionFactors = rateModelCorrectionModel.predict(
         thresholds.reshape((-1, 1))
-    )
+    ).reshape((-1,))
     oRateModelCorrected = rateModelCorrectionFactors * oRateModelPredictions
     pRateModelCorrected = rateModelCorrectionFactors * pRateModelPredictions
 
