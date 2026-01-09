@@ -6,3 +6,5 @@ mlenv/
 *.joblib
 *.json
 mlruns/
+*.pdf
+*.png
