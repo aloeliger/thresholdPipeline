@@ -51,3 +51,11 @@ stages:
       - onlineCorrections
     outs:
       - data/onlineRates.h5
+
+  make_online_correction_model:
+    cmd: python3 makeOnlineCorrectionFactorModel.py
+    deps:
+      - makeOnlineCorrectionFactorModel.py
+      - data/onlineRates.h5
+    params:
+      - onlineCorrections
