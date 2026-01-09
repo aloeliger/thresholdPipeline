@@ -29,6 +29,10 @@ def main(params):
             trigger, cicadaLumiSections
         )
 
+        # OMS reports in Hz.
+        # we change to kHz to match our table and model
+        rates[trigger] = rates[trigger] / 1000.0
+
     console.log("Making threshold array...")
     thresholds = {}
     for trigger in cicadaTriggers:

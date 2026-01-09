@@ -190,12 +190,12 @@ bootstrapTrials: 1000
 thresholdLow: 0.0
 thresholdHigh: 256.0
 nThresholds: 1025
-testSize: 0.3
+testSize: 0.2
 percentageErrorEpsilon: 0.001
 
 onlineCorrections:
   runToUse: 398368
-  lowLumi: 10
+  lowLumi: 20
   highLumi: 500
   cicadaTriggers:
     L1_CICADA_VLoose: 55.75

@@ -4,9 +4,12 @@ import json
 import joblib
 import numpy as np
 import yaml
+from rich.console import Console
 from sklearn.model_selection import train_test_split
 
 import src.modeling as modeling
+
+console = Console()
 
 
 def main(params):
@@ -53,10 +56,17 @@ def main(params):
         test_size=params["testSize"],
     )
 
+    # console.log(train_overall_x)
+    # console.log(train_overall_y)
+    # console.log(train_overall_uncertainties)
+
     overall_model = modeling.trainModel(
         np.array(train_overall_x),
         np.array(train_overall_y),
         np.array(train_overall_uncertainties),
+        # np.array(overallThresholds),
+        # np.array(overallRates),
+        # np.array(overallUncertainties)
     )
     pure_model = modeling.trainModel(
         np.array(train_pure_x),

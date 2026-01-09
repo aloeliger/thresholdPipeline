@@ -46,7 +46,7 @@ def makeModelEvaluationPlot(model, x, y, outputName):
 
     plt.plot(x, model_predictions, linestyle="-", label="Correction factor model")
 
-    plt.plot(x, y, marker="o", label="Measured points from run")
+    plt.plot(x, y, marker="o", linestyle="", label="Measured points from run")
 
     plt.ylabel("Correction factor")
     plt.xlabel("CICADA Threshold")
@@ -56,3 +56,5 @@ def makeModelEvaluationPlot(model, x, y, outputName):
     plt.savefig(f"{outputName}.png", bbox_inches="tight")
 
     plt.savefig(f"{outputName}.pdf", bbox_inches="tight")
+
+    plt.clf()

@@ -8,7 +8,14 @@ import sklearn.gaussian_process.kernels
 import sklearn.pipeline
 import sklearn.preprocessing
 
-from . import utils
+
+def getLengthScales(thresholds):
+    sorted_thresholds = np.sort(np.unique(thresholds))
+    threshold_deltas = sorted_thresholds[1:] - sorted_thresholds[:-1]
+    lengthScaleLow = np.min(threshold_deltas)
+    lengthScaleHigh = np.max(threshold_deltas)
+    lengthScaleMidpoint = (lengthScaleLow + lengthScaleHigh) / 2.0
+    return lengthScaleLow, lengthScaleHigh, lengthScaleMidpoint
 
 
 def loadTrainingData(rateTable: dict) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -31,20 +38,23 @@ def trainModel(
     x: np.ndarray,
     y: np.ndarray,
     uncertainties: np.ndarray,
-    kernelLengthScaleLow: float = 1e-1,
-    kernelLengthScaleHigh: float = 10.0,
+    kernelLengthScaleLow: float = 1e-2,
+    kernelLengthScaleHigh: float = 100.0,
 ) -> sklearn.pipeline.Pipeline:
     x = x.reshape((-1, 1))
 
-    thresholdLow, thresholdHigh, thresholdMidPoint = utils.getLengthScales(x)
+    # thresholdLow, thresholdHigh, thresholdMidPoint = getLengthScales(x)
+    thresholdLow = kernelLengthScaleLow
+    thresholdHigh = kernelLengthScaleHigh
+    thresholdMidPoint = (thresholdLow + thresholdHigh) / 2.0
 
     gp_kernel = (
-        1
+        sklearn.gaussian_process.kernels.ConstantKernel()
         * sklearn.gaussian_process.kernels.RBF(
             length_scale=thresholdMidPoint,
             length_scale_bounds=(thresholdLow, thresholdHigh),
         )
-        + sklearn.gaussian_process.kernels.WhiteKernel()
+        # + sklearn.gaussian_process.kernels.WhiteKernel()
     )
     gp_pipeline = sklearn.pipeline.Pipeline(
         [
@@ -54,8 +64,9 @@ def trainModel(
                 sklearn.gaussian_process.GaussianProcessRegressor(
                     kernel=gp_kernel,
                     alpha=(uncertainties**2) + 1e-6,  # pyright: ignore
-                    n_restarts_optimizer=3,
-                    normalize_y=True,
+                    # alpha = 1e-6,
+                    n_restarts_optimizer=5,
+                    # normalize_y=True,
                     random_state=123,
                 ),
             ),
@@ -103,11 +114,14 @@ def makeRatePlot(rateTable, rateModel, output_name):
         thresholds,
         rateModelValues - rateModelUncerts,
         rateModelValues + rateModelUncerts,
+        alpha=0.5,
+        label="Rate model uncertainties",
     )
 
     plt.yscale("log")
     plt.ylabel("Rate (kHz)")
     plt.xlabel("CICADA Threshold")
+    plt.ylim(1e-2, 1e2)
     plt.legend(loc="upper right")
 
     plt.tight_layout()
@@ -120,3 +134,5 @@ def makeRatePlot(rateTable, rateModel, output_name):
         f"{output_name}.pdf",
         bbox_inches="tight",
     )
+
+    plt.clf()
