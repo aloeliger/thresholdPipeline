@@ -79,3 +79,14 @@ stages:
       - data/rate_table_correction_model.joblib
     outs:
       - data/final_rate_table.json
+
+  make_drift_model_file:
+    cmd: python3 makeRateDriftFile.py
+    deps:
+      - makeRateDriftFile.py
+      - src/rateDriftFile.py
+      - src/omsUtils.py
+    params:
+      - driftModelRuns
+    outs:
+      - data/rateDriftFile.h5
