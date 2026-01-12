@@ -27,7 +27,7 @@ def main(params):
     for run in track(goodRuns, console=console):
         # implement a short sleep to prevent the script from
         # trying to ping the OMS
-        time.sleep(2)
+        time.sleep(5)
         runLumis = ou.getOMSInfo(
             run=run,
             lowLumi=params["onlineCorrections"]["lowLumi"],

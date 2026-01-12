@@ -90,3 +90,12 @@ stages:
       - driftModelRuns
     outs:
       - data/rateDriftFile.h5
+
+  make_drift_model:
+    cmd: python3 makeRateDriftModel.py
+    deps:
+      - makeRateDriftModel.py
+      - src/rateDriftModel.py
+      - data/rateDriftFile.h5
+    outs:
+      - data/rateDriftModel.joblib

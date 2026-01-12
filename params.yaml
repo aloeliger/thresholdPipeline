@@ -187,19 +187,19 @@ goodRuns:
 - 398860
 driftModelRuns:
   # Run 2025 B
-  - 391671
-  - 391688
-  - 391699
-  - 391825
-  - 391874
-  - 392071
+  # - 391671
+  # - 391688
+  # - 391699
+  # - 391825
+  # - 391874
+  # - 392071
   # Run 2025 C
-  - 392175
-  - 392221
-  - 392251
-  - 392296
-  - 392363
-  - 392477
+  # - 392175
+  # - 392221
+  # - 392251
+  # - 392296
+  # - 392363
+  # - 392477
   - 392669
   - 392925
   - 393461
@@ -242,8 +242,8 @@ percentageErrorEpsilon: 0.001
 
 onlineCorrections:
   runToUse: 398368
-  lowLumi: 20
-  highLumi: 500
+  lowLumi: 200
+  highLumi: 250
   cicadaTriggers:
     L1_CICADA_VLoose: 55.75
     L1_CICADA_Loose: 60.75
