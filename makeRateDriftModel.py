@@ -24,7 +24,7 @@ def main(params):
             y,
             thresholds,
             random_state=123,
-            test_size=0.25,
+            test_size=0.3,
         )
     )
     console.log(np.mean(train_y))
@@ -38,6 +38,9 @@ def main(params):
     joblib.dump(best_model, "data/rateDriftModel.joblib")
 
     console.log("Making plots of rate drift model")
+    # console.log(test_x)
+    # console.log(test_y)
+    # console.log(test_thresholds)
     rdm.makeRateDriftPlot(
         test_x,
         test_y,

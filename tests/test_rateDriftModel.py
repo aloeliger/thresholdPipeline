@@ -27,7 +27,7 @@ def testMakeRateDriftPlot():
     thresholds = np.concatenate([np.zeros(5), np.ones(5)])
     mockModel = MagicMock()
     mockModel.predict = MagicMock()
-    mockModel.predict.return_value = np.arange(5) * (1.0 / 10.0)
+    mockModel.predict.return_value = np.arange(1000) * (1.0 / 10.0)
 
     with tempfile.TemporaryDirectory() as tempdir:
         fullName = f"{tempdir}/dummy"

@@ -35,18 +35,19 @@ def fixInputs(unmodifiedInputs):
         # print(reference)
         # print(unmodifiedInputs.shape)
         # print(referenceEntry.shape)
-        # console.log()
-        # console.log(f"reference run: {referenceEntry[0]}")
-        # console.log(f"Reference threshold: {referenceEntry[1]}")
-        # console.log(f'Reference rate: {referenceEntry[2]}')
-        # console.log(f'Run rate: {unmodifiedInputs[i, 2]}')
+        console.log()
+        console.log(f"reference run: {referenceEntry[0]}")
+        console.log(f"Reference threshold: {referenceEntry[1]}")
+        console.log(f"Reference rate: {referenceEntry[2]}")
+        console.log(f"Run rate: {unmodifiedInputs[i, 2]}")
         rateRatio = unmodifiedInputs[i, 2] / referenceRate
         adjustedRun = unmodifiedInputs[i, 0] - referenceRun
         inputRate = referenceRate / 1000.0
         adjustedInput = [adjustedRun, inputRate, rateRatio, threshold]
-        # console.log(f"Ratio: {rateRatio}")
-        # console.log(f"Adjusted run: {adjustedRun}")
-        # console.log()
+        console.log(f"Ratio: {rateRatio}")
+        console.log(f"Adjusted run: {adjustedRun}")
+        console.log(f"Threshold: {threshold}")
+        console.log()
         # print(adjustedInput)
         allInputs.append(adjustedInput)
     # outputs are:

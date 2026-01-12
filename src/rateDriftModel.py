@@ -2,7 +2,6 @@ import matplotlib.pyplot as plt
 import mplhep as hep
 import numpy as np
 from rich.console import Console
-from sklearn.feature_selection import SelectPercentile, f_regression
 from sklearn.linear_model import Ridge
 from sklearn.model_selection import GridSearchCV
 from sklearn.pipeline import Pipeline
@@ -16,8 +15,9 @@ def getRateDriftModel(alpha=1.0):
         [
             ("Polynomial", PolynomialFeatures(degree=3)),
             ("Scaling", StandardScaler()),
-            ("Percentile", SelectPercentile(percentile=50, score_func=f_regression)),
+            # ("Percentile", SelectPercentile(percentile=50, score_func=f_regression)),
             ("Ridge", Ridge(alpha=alpha)),
+            # ("GPR", GaussianProcessRegressor(kernel=kernel, n_restarts_optimizer=3))
         ]
     )
     return thePipeline
@@ -27,13 +27,13 @@ def scanBestModel(x, y):
     param_grid = {
         "Polynomial__degree": [1, 2, 3, 4, 5, 6],
         "Ridge__alpha": [0.1, 0.5, 1.0, 5.0, 10.0, 20.0, 50.0, 100.0],
-        "Percentile__percentile": [
-            50,
-            60,
-            70,
-            80,
-            90,
-        ],
+        # "Percentile__percentile": [
+        #     50,
+        #     60,
+        #     70,
+        #     80,
+        #     90,
+        # ],
     }
 
     estimator = getRateDriftModel()
@@ -58,11 +58,24 @@ def makeRateDriftPlot(x, y, model, thresholds, outputName):
     hep.cms.label("Preliminary", data=True, fontsize=11)
     possibleThresholds = np.unique(thresholds)
     possibleThresholds.sort()
+    # console.print(x.shape)
+    # console.print(y.shape)
     for index, threshold in enumerate(possibleThresholds):
-        x_indices = np.where(thresholds == threshold)
+        x_indices = np.where(thresholds == threshold)[0]
+        # console.print(x_indices)
         x_for_prediction = x[x_indices]
+
         y_for_plot = y[x_indices]
-        model_predictions = model.predict(x_for_prediction)
+        # console.print(x_for_prediction.shape)
+        # console.print(y_for_plot.shape)
+
+        model_rate = x_for_prediction[0, 1]
+        model_last_run = np.max(x_for_prediction[:, 0])
+        model_first_run = np.min(x_for_prediction[:, 0])
+        model_linspace = np.linspace(model_first_run, model_last_run, 1000)
+        model_inputs = np.stack([model_linspace, np.repeat(model_rate, 1000)], axis=1)
+
+        model_predictions = model.predict(model_inputs)
 
         # narrow x down to just relative runs
         x_for_plot = x_for_prediction[:, 0]
@@ -72,10 +85,10 @@ def makeRateDriftPlot(x, y, model, thresholds, outputName):
             y_for_plot,
             marker="o",
             linestyle="",
-            label="Measured Rate Drift",
+            label=f"Measured Rate Drift, Threshold: {threshold:.2f}",
         )
         plt.plot(
-            x_for_plot,
+            model_linspace,
             model_predictions,
             linestyle="-",
             label="Rate drift model",
