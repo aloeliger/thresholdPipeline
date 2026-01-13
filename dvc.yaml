@@ -99,3 +99,14 @@ stages:
       - data/rateDriftFile.h5
     outs:
       - data/rateDriftModel.joblib
+
+  make_informedness_estimate:
+    cmd: python3 makeInformednessEstimates.py
+    deps:
+      - makeInformednessEstimates.py
+      - src/informednessEstimates.py
+      - src/utils.py
+    params:
+      - informednessEstimates
+      - goodRuns
+      - score_name
