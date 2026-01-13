@@ -259,4 +259,4 @@ informednessEstimates:
     SUEP: /hdfs/store/user/aloelige/SUEP/AnomalyDetectionPaper2025_SUEP_User_03Jul2025
     VBFHToTauTau:  /hdfs/store/user/aloelige/VBFHToTauTau_M125_TuneCP5_13p6TeV_powheg-pythia8/AnomalyDetectionPaper2025_VBFHToTauTau_Winter24_05May2025
     TT: /hdfs/store/user/aloelige/TT_TuneCP5_13p6TeV_powheg-pythia8/AnomalyDetectionPaper2025_TT_Winter24_01May2025
-  limitInputs: 200000
+  limitInputs: 1000000

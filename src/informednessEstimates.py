@@ -99,6 +99,38 @@ def getMaxInformedness(backgroundScores, signalScores, fprs, tprs, thresholds):
     return maxInformedness, maxThreshold, maxFpr, maxTpr
 
 
+def makeInformednessPlot(
+    backgroundScores,
+    signalScores,
+    rates,
+    thresholds,
+    signalName,
+    outputName,
+):
+    informednesses = []
+    for threshold in track(thresholds):
+        informedness = getInformedness(backgroundScores, signalScores, threshold)
+        informednesses.append(informedness)
+
+    hep.style.use("CMS")
+    hep.cms.label("Preliminary", data=True, fontsize=11)
+
+    plt.plot(rates, informednesses, label=f"{signalName}")
+
+    plt.xlabel("Overall Trigger Rate [kHz]")
+    plt.ylabel("Informedness")
+
+    plt.xscale("log")
+    plt.xlim(0.1, 10000)
+    plt.ylim(-1.0, 1.0)
+    plt.legend(loc="upper left")
+    plt.tight_layout()
+    plt.savefig(f"{outputName}.png", bbox_inches="tight")
+    plt.savefig(f"{outputName}.pdf", bbox_inches="tight")
+
+    plt.close()
+
+
 def getROCInfo(signalScores, backgroundScores):
     y_true = np.concatenate(
         [
@@ -136,6 +168,7 @@ def makeInformednessROC(
     plt.ylabel("Fraction Signal Acceptance")
 
     plt.xscale("log")
+    plt.xlim(0.1, 10000)
     plt.legend(loc="lower right")
     plt.tight_layout()
     plt.savefig(f"{outputName}.png", bbox_inches="tight")

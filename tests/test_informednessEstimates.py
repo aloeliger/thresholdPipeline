@@ -86,6 +86,27 @@ def test_getROCInfo():
     assert np.mean(fpr) < np.mean(tpr)
 
 
+def test_makeInformednessPlot():
+    mockBackgroundScores = np.zeros(5)
+    mockSignalScores = np.ones(5)
+    mockRates = np.arange(10)
+    mockThreshold = np.arange(10)
+    signalName = "dummy"
+
+    with tempfile.TemporaryDirectory() as tempdir:
+        outputName = f"{tempdir}/dummy"
+        ie.makeInformednessPlot(
+            mockBackgroundScores,
+            mockSignalScores,
+            mockRates,
+            mockThreshold,
+            signalName,
+            outputName,
+        )
+
+        assert os.listdir(tempdir)
+
+
 def test_makeInformednessROC():
     mockRates = np.arange(5) * 1.0
     mockTpr = np.arange(5) / 5.0
