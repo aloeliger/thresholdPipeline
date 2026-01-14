@@ -14,7 +14,8 @@ def main(params):
     # Load all of our data
     with h5py.File("data/rateDriftFile.h5") as theFile:
         data = np.array(theFile["rateDriftData"])
-        x = data[:, :2]
+        x = data[:, 4:5]
+        x = np.concatenate([x, data[:, 1:2]], axis=1)
         y = data[:, 2:3]
         thresholds = data[:, 3:4]
 

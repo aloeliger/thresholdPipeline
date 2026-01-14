@@ -39,8 +39,9 @@ def main(params):
         )
 
         for trigger in cicadaTriggers:
+            date = rdf.getRunDate(cicadaLumiSections, trigger)
             allRates = ou.makeRateList(trigger, cicadaLumiSections)
-            inputs = rdf.makeInputs(allRates, params, trigger, run)
+            inputs = rdf.makeInputs(allRates, params, trigger, run, date)
             allInputs.append(inputs)
     allInputs = np.array(allInputs)
 

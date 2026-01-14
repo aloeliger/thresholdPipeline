@@ -200,13 +200,14 @@ driftModelRuns:
   # - 392296
   # - 392363
   # - 392477
-  - 392669
-  - 392925
-  - 393461
+  # - 392669
+  # - 392925
+  # - 393461
+  # Menu v1.2
   # Run 2025 D
-  - 394677
-  - 394789
-  - 394959
+  # - 394677 # Weirdly low rates
+  # - 394789 # Low PU
+  # - 394959 # Low PU
   - 395649
   - 395729
   - 395760
@@ -259,4 +260,4 @@ informednessEstimates:
     SUEP: /hdfs/store/user/aloelige/SUEP/AnomalyDetectionPaper2025_SUEP_User_03Jul2025
     VBFHToTauTau:  /hdfs/store/user/aloelige/VBFHToTauTau_M125_TuneCP5_13p6TeV_powheg-pythia8/AnomalyDetectionPaper2025_VBFHToTauTau_Winter24_05May2025
     TT: /hdfs/store/user/aloelige/TT_TuneCP5_13p6TeV_powheg-pythia8/AnomalyDetectionPaper2025_TT_Winter24_01May2025
-  limitInputs: 8000
+  limitInputs: 1000000

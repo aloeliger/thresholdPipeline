@@ -95,7 +95,7 @@ def makeRateDriftPlot(x, y, model, thresholds, outputName):
         )
 
         plt.ylabel("Relative Rate Ratio")
-        plt.xlabel("Relative Run from start")
+        plt.xlabel("Days from Reference Run")
         plt.legend(loc="upper left")
         plt.tight_layout()
         full_name = f"{outputName}_{index}"
