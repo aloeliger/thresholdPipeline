@@ -45,19 +45,22 @@ def main(params):
         # Step 2, get the maximum informedness per signal sample
         # First, we need ROC plot info
         fpr, tpr, threshold = ie.getROCInfo(signalScores[signalName], dataScores)
-        informednessInfo = ie.getMaxInformedness(
-            dataScores,
-            signalScores[signalName],
-            fprs=fpr,
-            tprs=tpr,
-            thresholds=threshold,
-        )
+        # informednessInfo = ie.getMaxInformedness(
+        #     dataScores,
+        #     signalScores[signalName],
+        #     fprs=fpr,
+        #     tprs=tpr,
+        #     thresholds=threshold,
+        # )
 
+        informednessInfo = ie.getMaxInformedness(fpr, tpr, threshold)
         maxInformedness = informednessInfo[0]
         maxThreshold = informednessInfo[1]
         maxFpr = informednessInfo[2]
         maxInformednessRate = util.convertEffToRate(maxFpr)
         maxTpr = informednessInfo[3]
+
+        informedness = tpr - fpr
 
         # Step 3, Let's make a report about the maximum informedness
         console.log(f"maxInformedness {maxInformedness}")
@@ -70,8 +73,7 @@ def main(params):
         # and put a dot where the maximum informedness is
         rates = util.convertEffToRate(fpr)
         ie.makeInformednessPlot(
-            dataScores,
-            signalScores[signalName],
+            informedness,
             rates,
             threshold,
             signalName,

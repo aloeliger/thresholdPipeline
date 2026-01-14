@@ -3,45 +3,23 @@ import tempfile
 from unittest.mock import MagicMock
 
 import numpy as np
-import pytest
 from sklearn.metrics import roc_curve
 
 import thresholdPipeline.src.informednessEstimates as ie
 
 
-@pytest.mark.parametrize(
-    "input_value, expected_output",
-    [
-        ((np.zeros((1,)), np.ones((1,))), 1.0),
-        (
-            (np.ones((1,)), np.ones((1,))),
-            0.0,
-        ),
-        ((np.ones((1,)), np.zeros((1,))), -1.0),
-    ],
-)
-def test_getInformedness(input_value, expected_output):
-    backgroundScores, signalScores = input_value
-    threshold = 0.5
-
-    informedness = ie.getInformedness(backgroundScores, signalScores, threshold)
-    assert informedness == expected_output
-
-
 def testGetMaxInformedness():
+    backgroundScores = np.arange(5) / 10.0
+    signalScores = np.arange(5) / 5.0
     backgroundLabels = np.zeros((5,))
     signalLabels = np.ones((5,))
-    backgroundScores = (np.arange(5)) / 7
-    signalScores = (np.arange(5) + 2) / 7
 
     fprs, tprs, thresholds = roc_curve(
         np.concatenate([backgroundLabels, signalLabels], axis=0),
         np.concatenate([backgroundScores, signalScores], axis=0),
     )
 
-    _, _, _, _ = ie.getMaxInformedness(
-        backgroundScores, signalScores, fprs, tprs, thresholds
-    )
+    _, _, _, _ = ie.getMaxInformedness(fprs, tprs, thresholds)
 
 
 def test_getInputs(mocker):
@@ -87,8 +65,7 @@ def test_getROCInfo():
 
 
 def test_makeInformednessPlot():
-    mockBackgroundScores = np.zeros(5)
-    mockSignalScores = np.ones(5)
+    informednesses = np.arange(10) / 10.0
     mockRates = np.arange(10)
     mockThreshold = np.arange(10)
     signalName = "dummy"
@@ -96,8 +73,7 @@ def test_makeInformednessPlot():
     with tempfile.TemporaryDirectory() as tempdir:
         outputName = f"{tempdir}/dummy"
         ie.makeInformednessPlot(
-            mockBackgroundScores,
-            mockSignalScores,
+            informednesses,
             mockRates,
             mockThreshold,
             signalName,

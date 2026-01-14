@@ -4,8 +4,7 @@ import numpy as np
 import uproot
 from rich.console import Console
 from rich.live import Live
-from rich.progress import track
-from sklearn.metrics import confusion_matrix, roc_curve
+from sklearn.metrics import roc_curve
 
 console = Console()
 
@@ -50,68 +49,43 @@ def getInputs(
     return all_scores
 
 
-def getInformedness(backgroundScores, signalScores, threshold):
-    y_true = np.concatenate(
-        [
-            np.zeros((backgroundScores.shape[0],)),
-            np.ones((signalScores.shape[0],)),
-        ],
-        axis=0,
-    )
+# def getMaxInformedness(backgroundScores, signalScores, fprs, tprs, thresholds):
+#     bestIndex = 0
+#     maxThreshold = 0.0
+#     maxInformedness = -9999.0
+#     for index, threshold in track(
+#         enumerate(thresholds), description="Making informedness"
+#     ):
+#         informedness = getInformedness(backgroundScores, signalScores, threshold)
+#         if informedness > maxInformedness:
+#             bestIndex = index
+#             maxThreshold = threshold
+#             maxInformedness = informedness
 
-    y_pred = np.concatenate(
-        [
-            np.where(backgroundScores > threshold, 1, 0),
-            np.where(signalScores > threshold, 1, 0),
-            # backgroundScores[backgroundScores>threshold].astype(np.int),
-            # signalScores[signalScores>threshold].astype(np.int),
-        ],
-        axis=0,
-    )
-
-    # print(y_true.shape)
-    # print(y_pred.shape)
-
-    cfm = confusion_matrix(y_true, y_pred)
-
-    tnr = cfm[0][0] / (cfm[0][0] + cfm[0][1])
-    tpr = cfm[1][1] / (cfm[1][1] + cfm[1][0])
-
-    informedness = tnr + tpr - 1.0
-    return informedness
+#     maxFpr = fprs[bestIndex]
+#     maxTpr = tprs[bestIndex]
+#     return maxInformedness, maxThreshold, maxFpr, maxTpr
 
 
-def getMaxInformedness(backgroundScores, signalScores, fprs, tprs, thresholds):
-    bestIndex = 0
-    maxThreshold = 0.0
-    maxInformedness = -9999.0
-    for index, threshold in track(
-        enumerate(thresholds), description="Making informedness"
-    ):
-        informedness = getInformedness(backgroundScores, signalScores, threshold)
-        if informedness > maxInformedness:
-            bestIndex = index
-            maxThreshold = threshold
-            maxInformedness = informedness
+def getMaxInformedness(fprs, tprs, thresholds):
+    informednesses = tprs - fprs
+    bestIndex = np.argmax(informednesses)
 
+    maxInformedness = informednesses[bestIndex]
     maxFpr = fprs[bestIndex]
     maxTpr = tprs[bestIndex]
+    maxThreshold = thresholds[bestIndex]
+
     return maxInformedness, maxThreshold, maxFpr, maxTpr
 
 
 def makeInformednessPlot(
-    backgroundScores,
-    signalScores,
+    informednesses,
     rates,
     thresholds,
     signalName,
     outputName,
 ):
-    informednesses = []
-    for threshold in track(thresholds):
-        informedness = getInformedness(backgroundScores, signalScores, threshold)
-        informednesses.append(informedness)
-
     hep.style.use("CMS")
     hep.cms.label("Preliminary", data=True, fontsize=11)
 
