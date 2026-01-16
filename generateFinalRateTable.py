@@ -9,7 +9,10 @@ console = Console()
 
 
 def main(params):
+    #
     # Let's get the original rate table
+    #
+
     console.log("Getting original rate table")
     with open("data/rateTable.json") as theFile:
         original_table = json.load(theFile)
@@ -19,7 +22,10 @@ def main(params):
         [float(x) for x in original_table["overall"]["central_value"].keys()]
     )
 
+    #
     # Make the rate model/pure rate model table
+    #
+
     console.log("Getting model based rate table")
     overallRateModel = joblib.load("data/overall_rate_model.joblib")
     pureRateModel = joblib.load("data/pure_rate_model.joblib")
@@ -50,6 +56,10 @@ def main(params):
 
     full_rate_table["model_table_uncorrected"] = model_table
 
+    #
+    # Online Correction factor for rate table
+    #
+
     console.log("Getting correction factor altered rate table")
 
     rateTableCorrectionModel = joblib.load("data/rate_table_correction_model.joblib")
@@ -78,6 +88,9 @@ def main(params):
     }
     full_rate_table["rate_table_corrected"] = correctedRateTableDict
 
+    #
+    # Online Correction Factor for rate models
+    #
     console.log("Getting correction factor altered rate model table")
 
     rateModelCorrectionModel = joblib.load("data/rate_model_correction_model.joblib")
@@ -95,6 +108,64 @@ def main(params):
         "pure": {"central_value": pRateModelCorrectedDict},
     }
     full_rate_table["rate_model_corrected"] = correctedRateModelDict
+
+    #
+    # Make rate tables for the future rates from the rate table
+    #
+
+    console.log("Loading time based correction model")
+    timeCorrection = joblib.load("data/rateDriftModel.joblib")
+
+    # Prepare the original table inputs, which is (days, original rates)
+    # We expect to be running for about 90 days before the run stops
+    # or menu changes
+    daysInputs = np.repeat(
+        [
+            90,
+        ],
+        len(oRateTableCorrected),
+    )
+    correctionModelInputs = np.stack([daysInputs, oRateTableCorrected], axis=1)
+    driftCorrectionFactors = timeCorrection.predict(correctionModelInputs).reshape(
+        (-1,)
+    )
+
+    dcRateTableOverallRates = oRateTableCorrected * driftCorrectionFactors
+    dcRateTablePureRates = pRateTableCorrected * driftCorrectionFactors
+
+    dcoRateTableCorrectedDict = dict(zip(strThresholds, dcRateTableOverallRates))
+    dcpRateTableCorrectedDict = dict(zip(strThresholds, dcRateTablePureRates))
+
+    driftRateTableDict = {
+        "overall": {"central_value": dcoRateTableCorrectedDict},
+        "pure": {"central_value": dcpRateTableCorrectedDict},
+    }
+    full_rate_table["rate_table_w_90_day_correction"] = driftRateTableDict
+
+    #
+    # Make rate tables for the future rates from the rate model
+    #
+
+    correctionModelInputs = np.stack([daysInputs, oRateModelCorrected], axis=1)
+    driftCorrectionFactors = timeCorrection.predict(correctionModelInputs).reshape(
+        (-1,)
+    )
+
+    dcRateModelOverallRates = oRateModelCorrected * driftCorrectionFactors
+    dcRateModelPureRates = pRateModelCorrected * driftCorrectionFactors
+
+    dcoRateModelCorrectedDict = dict(zip(strThresholds, dcRateModelOverallRates))
+    dcpRateModelCorrectedDict = dict(zip(strThresholds, dcRateModelPureRates))
+
+    driftRateModelDict = {
+        "overall": {"central_value": dcoRateModelCorrectedDict},
+        "pure": {"central_value": dcpRateModelCorrectedDict},
+    }
+    full_rate_table["rate_model_w_90_day_correction"] = driftRateModelDict
+
+    #
+    # Final Rate Table
+    #
 
     console.log("Writing final table")
 

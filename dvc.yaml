@@ -68,18 +68,6 @@ stages:
       - data/rate_model_correction_model.joblib
       - data/rate_table_correction_model.joblib
 
-  make_final_rate_table:
-    cmd: python3 generateFinalRateTable.py
-    deps:
-      - generateFinalRateTable.py
-      - data/overall_rate_model.joblib
-      - data/pure_rate_model.joblib
-      - data/rateTable.json
-      - data/rate_model_correction_model.joblib
-      - data/rate_table_correction_model.joblib
-    outs:
-      - data/final_rate_table.json
-
   make_drift_model_file:
     cmd: python3 makeRateDriftFile.py
     deps:
@@ -100,13 +88,26 @@ stages:
     outs:
       - data/rateDriftModel.joblib
 
-  # make_informedness_estimate:
-  #   cmd: python3 makeInformednessEstimates.py
-  #   deps:
-  #     - makeInformednessEstimates.py
-  #     - src/informednessEstimates.py
-  #     - src/utils.py
-  #   params:
-  #     - informednessEstimates
-  #     - goodRuns
-  #     - score_name
+  make_informedness_estimate:
+    cmd: python3 makeInformednessEstimates.py
+    deps:
+      - makeInformednessEstimates.py
+      - src/informednessEstimates.py
+      - src/utils.py
+    params:
+      - informednessEstimates
+      - goodRuns
+      - score_name
+
+  make_final_rate_table:
+    cmd: python3 generateFinalRateTable.py
+    deps:
+      - generateFinalRateTable.py
+      - data/overall_rate_model.joblib
+      - data/pure_rate_model.joblib
+      - data/rateTable.json
+      - data/rate_model_correction_model.joblib
+      - data/rate_table_correction_model.joblib
+      - data/rateDriftModel.joblib
+    outs:
+      - data/final_rate_table.json
